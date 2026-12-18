@@ -1,0 +1,33 @@
+<!-- WHO'S PRACTICING -->
+<section class="view" id="v-auth"><div class="wrap authw"><form class="box auth" id="auForm" novalidate>
+ <h2 id="auT">Who's practicing?</h2>
+ <p class="lead" id="auL" style="margin:0 0 4px"></p>
+ <div class="plist" id="pList"></div>
+ <div id="fName"><label for="auName">Name</label><input id="auName" autocomplete="off" maxlength="30"></div>
+ <div id="fPin"><label for="auPin" id="auPinL">PIN</label><input id="auPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+ <button class="pri go" id="auGo" type="submit">Continue</button>
+ <div class="links"><button type="button" class="link" id="auAlt"></button></div>
+ <p class="note" id="auMsg" role="status"></p>
+</form></div></section>
+
+<!-- PROFILE -->
+<section class="view" id="v-account"><div class="wrap acctw">
+ <h2 class="t" id="acName">Profile</h2>
+ <p class="lead">Profiles and their stats are kept on this device only.</p>
+ <div class="box">
+  <h3>Name</h3>
+  <input id="acRename" maxlength="30" autocomplete="off">
+  <div class="acts"><button id="acRenameGo">Save name</button></div>
+  <p class="note" id="acRenameMsg" role="status"></p>
+ </div>
+ <div class="box">
+  <h3>PIN lock</h3>
+  <p class="empty" id="pinState" style="margin:0"></p>
+  <label for="acPin">New PIN, 4 to 8 digits</label><input id="acPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+  <div class="acts"><button id="acPinGo">Set PIN</button><button id="acPinOff">Remove PIN</button></div>
+  <p class="note" id="acPinMsg" role="status"></p>
+ </div>
+ <div class="acts"><button class="pri" id="switchP">Switch person</button><button id="delP">Delete this profile</button></div>
+ <p class="note" id="delMsg" role="status"></p>
+</div></section>
+
