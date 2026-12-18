@@ -30,6 +30,26 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 button.ghost{background:none}
 button:disabled{opacity:.4;cursor:default}
 [hidden]{display:none!important}
+input{font:inherit;font-size:16px;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;-webkit-user-select:text;user-select:text}
+input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.authw{display:grid;place-items:center;min-height:calc(100dvh - 90px)}
+.auth{width:100%;max-width:420px;padding:26px 24px}
+.auth h2{font-size:28px;margin:0 0 4px}
+.auth .go{width:100%;margin-top:18px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px}
+.link{border:0;background:none;padding:0;min-height:36px;color:var(--acc);font-weight:600}
+.note{font-size:14px;margin-top:12px;min-height:20px}
+.note.err{color:var(--bad)}.note.ok{color:var(--ok)}
+#mfaCode,#auCode{max-width:220px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.qr{display:block;width:180px;height:180px;background:#fff;border-radius:12px;padding:8px;margin:10px 0}
+code{font-size:14px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.acctw{max-width:640px}
+.acctw .box{margin-top:14px}
+
 .view{display:none}.view.on{display:block}
 .wrap{padding:4px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));max-width:1400px;margin:0 auto}
 .split{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:22px;align-items:start}
@@ -143,6 +163,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:light-dark(#faf7f0,#262a31)
  </nav>
  <span class="sp"></span>
  <button id="flip" class="ghost">Flip board</button>
+ <button id="acctBtn" class="ghost" hidden>Account</button>
 </header>
 
 <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="card">
@@ -150,6 +171,50 @@ tr.click{cursor:pointer}tr.click:hover td{background:light-dark(#faf7f0,#262a31)
  <p class="res" id="cfB"></p>
  <div class="btns col"><button class="pri" id="cfYes">End session</button><button id="cfNo">Keep practicing</button></div>
 </div></div>
+
+<!-- SIGN IN -->
+<section class="view" id="v-auth"><div class="wrap authw"><form class="box auth" id="auForm" novalidate>
+ <h2 id="auT">Sign in</h2>
+ <p class="lead" id="auL" style="margin:0 0 4px"></p>
+ <div id="fEmail"><label for="auEmail">Email</label><input id="auEmail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+ <div id="fPass"><label for="auPass" id="auPassL">Password</label><input id="auPass" type="password" autocomplete="current-password"></div>
+ <div id="fCode"><label for="auCode">6-digit code from your authenticator app</label><input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></div>
+ <button class="pri go" id="auGo" type="submit">Sign in</button>
+ <div id="gWrap"><div class="or">or</div>
+  <button type="button" class="gbtn" id="auGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button></div>
+ <div class="links"><button type="button" class="link" id="auAlt"></button><button type="button" class="link" id="auForgot">Forgot password?</button></div>
+ <p class="note" id="auMsg" role="status"></p>
+</form></div></section>
+
+<!-- ACCOUNT -->
+<section class="view" id="v-account"><div class="wrap acctw">
+ <h2 class="t">Account</h2>
+ <p class="lead" id="acEmail"></p>
+ <div class="box">
+  <h3>Two-step verification</h3>
+  <p class="empty" id="mfaState" style="margin:0">Checking…</p>
+  <div id="mfaEnroll" hidden>
+   <p style="margin:12px 0 0">Scan this code with an authenticator app (Google Authenticator, 1Password, Authy and others), then enter the 6-digit code it shows.</p>
+   <img class="qr" id="mfaQR" alt="Setup QR code">
+   <p class="empty" style="margin:0">Can't scan? Enter this key instead: <code id="mfaSecret"></code></p>
+   <label for="mfaCode">6-digit code</label><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+  </div>
+  <div class="acts"><button class="pri" id="mfaOn">Set up</button><button id="mfaVerify" class="pri" hidden>Verify and turn on</button><button id="mfaOff" hidden>Turn off</button></div>
+  <p class="note" id="mfaMsg" role="status"></p>
+ </div>
+ <div class="box">
+  <h3>Change password</h3>
+  <label for="acPass">New password, at least 8 characters</label><input id="acPass" type="password" autocomplete="new-password">
+  <div class="acts"><button id="acPassGo">Change password</button></div>
+  <p class="note" id="acPassMsg" role="status"></p>
+ </div>
+ <div class="box">
+  <h3>Sync</h3>
+  <p class="empty" id="syncState" style="margin:0"></p>
+  <div class="acts"><button id="syncNow">Sync now</button></div>
+ </div>
+ <div class="acts"><button id="signOut">Sign out</button></div>
+</div></section>
 
 <!-- TRAIN -->
 <section class="view on" id="v-train"><div class="wrap split">
@@ -281,18 +346,25 @@ const fmtT = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floo
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-// ---- storage: finished sessions + the active one ----
-let sessions = store.get('ot.v2.sessions', null);
-let active = store.get('ot.v2.active', null);
-if (!sessions) { // bring over totals from the first version of the app
-  sessions = [];
-  const oldS = store.get('ot.session', null), oldH = store.get('ot.history', []);
-  const legacy = h => ({ id: 'legacy-' + h.start, start: h.start, end: h.end || h.start, attempts: [], legacy: { lines: h.done || 0, clean: h.clean || 0, moves: h.moves || 0, first: h.first || 0, miss: h.miss || 0, hints: h.hints || 0, shown: h.shown || 0 } });
-  for (const h of oldH) sessions.push(legacy(h));
-  if (oldS && (oldS.done || oldS.moves)) sessions.push(legacy({ ...oldS, end: Date.now() }));
-  store.set('ot.v2.sessions', sessions);
+// ---- storage: finished sessions + the active one, kept per signed-in person ----
+let NS = '', sessions = [], active = null;
+const K = k => 'ot.' + NS + k;
+function loadData(ns) {
+  NS = ns;
+  sessions = store.get(K('v2.sessions'), null); active = store.get(K('v2.active'), null);
+  if (!sessions) {
+    sessions = [];
+    if (!ns) { // bring over totals from the first version of the app
+      const oldS = store.get('ot.session', null), oldH = store.get('ot.history', []);
+      const legacy = h => ({ id: 'legacy-' + h.start, start: h.start, end: h.end || h.start, attempts: [], legacy: { lines: h.done || 0, clean: h.clean || 0, moves: h.moves || 0, first: h.first || 0, miss: h.miss || 0, hints: h.hints || 0, shown: h.shown || 0 } });
+      for (const x of oldH) sessions.push(legacy(x));
+      if (oldS && (oldS.done || oldS.moves)) sessions.push(legacy({ ...oldS, end: Date.now() }));
+    }
+    store.set(K('v2.sessions'), sessions);
+  }
 }
-const saveAll = () => { store.set('ot.v2.sessions', sessions); store.set('ot.v2.active', active); };
+const saveAll = () => { store.set(K('v2.sessions'), sessions); store.set(K('v2.active'), active); };
+let syncSoon = () => {};
 let blackBottom = store.get('ot.blackBottom', true);
 
 // ---- metrics helpers ----
@@ -493,7 +565,7 @@ function endSession() {
   clearTimeout(timer); busy = true;
   const s = { ...active, end: Date.now() }; active = null; cur = null;
   if (s.attempts.length) sessions.push(s);
-  saveAll(); drawStats();
+  saveAll(); drawStats(); syncSoon();
   game = new Chess(); TB.draw(game.fen()); TB.set({ last: null, marks: {}, sel: null, dots: [], arrows: [] }); TB.badge(); $('done').classList.remove('on');
   if (s.attempts.length) openSession(s.id, true); else go('train');
 }
@@ -612,7 +684,7 @@ function drawDash() {
 $('chart').addEventListener('click', e => { const c = e.target.closest('.c'); for (const x of $('chart').querySelectorAll('.c')) x.classList.toggle('on', x === c && !x.classList.contains('on')); });
 
 // ---- views ----
-const VIEWS = ['train', 'history', 'dashboard', 'session', 'replay'];
+const VIEWS = ['train', 'history', 'dashboard', 'session', 'replay', 'auth', 'account'];
 function go(v) {
   for (const x of VIEWS) $('v-' + x).classList.toggle('on', x === v);
   const tab = v === 'session' || v === 'replay' ? 'history' : v;
@@ -620,6 +692,8 @@ function go(v) {
   if (v === 'history') drawHistory();
   if (v === 'dashboard') drawDash();
   $('flip').hidden = !(v === 'train' || v === 'replay');
+  $('nav').hidden = v === 'auth'; $('acctBtn').classList.toggle('on', v === 'account');
+  if (v === 'account') drawAccount();
   scrollTo(0, 0);
 }
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
@@ -681,8 +755,215 @@ addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && isDone() && $('v-train').classList.contains('on')) { e.preventDefault(); startLine(); }
 });
 
-drawStats();
-if (active) startLine();
+function startApp() {
+  clearTimeout(timer); played = []; pos = -1; line = null; cur = null; busy = true;
+  game = new Chess(); TB.draw(game.fen()); TB.set({ last: null, marks: {}, sel: null, dots: [], arrows: [] }); TB.badge(); $('done').classList.remove('on');
+  drawStats(); go('train');
+  if (active) startLine();
+}
+
+// ---- accounts (Supabase). Without config.js filled in, the app runs as a single local profile. ----
+const CFG = window.OT_CONFIG || {};
+const sb = CFG.url && CFG.key && window.supabase ? window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
+const HOME = location.origin + location.pathname;
+let user = null, pendingUser = null, recovering = new URLSearchParams(location.search).has('reset'), authMode = 'signin';
+let syncing = false, syncErr = '', syncTimer = 0, enrollId = null;
+
+function note(id, text, kind) { const n = $(id); n.textContent = text || ''; n.className = 'note' + (kind ? ' ' + kind : ''); }
+const errText = e => (e && (e.message || e.error_description)) || 'Something went wrong. Please try again.';
+
+const AUTH = {
+  signin: { t: 'Sign in', l: 'Welcome back. Sign in to practice and keep your stats.', email: 1, pass: 1, go: 'Sign in', google: 1, alt: 'Create an account', forgot: 1 },
+  signup: { t: 'Create account', l: 'Use your email and a password of at least 8 characters, or continue with Google.', email: 1, pass: 1, go: 'Create account', google: 1, alt: 'I already have an account' },
+  forgot: { t: 'Reset password', l: 'Enter your email and we\'ll send you a link to set a new password.', email: 1, go: 'Send reset link', alt: 'Back to sign in' },
+  newpass: { t: 'Set a new password', l: 'Choose a new password of at least 8 characters.', pass: 1, go: 'Save new password' },
+  mfa: { t: 'Two-step verification', l: 'Open your authenticator app and enter the current code.', code: 1, go: 'Verify', alt: 'Sign out' }
+};
+function setAuth(mode, msg, kind) {
+  authMode = mode; const m = AUTH[mode]; $('acctBtn').hidden = true;
+  $('auT').textContent = m.t; $('auL').textContent = m.l;
+  $('fEmail').hidden = !m.email; $('fPass').hidden = !m.pass; $('fCode').hidden = !m.code;
+  $('auPass').autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+  $('auPassL').textContent = mode === 'signin' ? 'Password' : 'New password';
+  $('auGo').textContent = m.go; $('auGo').disabled = false;
+  $('gWrap').hidden = !m.google; $('auAlt').hidden = !m.alt; $('auAlt').textContent = m.alt || ''; $('auForgot').hidden = !m.forgot;
+  $('auPass').value = ''; $('auCode').value = '';
+  note('auMsg', msg, kind);
+  go('auth');
+  setTimeout(() => (m.code ? $('auCode') : m.email && !$('auEmail').value ? $('auEmail') : m.pass ? $('auPass') : $('auEmail')).focus(), 50);
+}
+$('auAlt').onclick = () => authMode === 'mfa' ? signOut() : setAuth(authMode === 'signin' ? 'signup' : 'signin');
+$('auForgot').onclick = () => setAuth('forgot');
+$('auGoogle').onclick = async () => {
+  note('auMsg', 'Opening Google…');
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HOME } });
+  if (error) note('auMsg', errText(error), 'err');
+};
+$('auForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('auEmail').value.trim(), pass = $('auPass').value, code = $('auCode').value.replace(/\D/g, '');
+  if (!navigator.onLine) return note('auMsg', 'You\'re offline. Connect to the internet to sign in.', 'err');
+  const btn = $('auGo'); btn.disabled = true; note('auMsg', 'Please wait…');
+  try {
+    if (authMode === 'signin') {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+      await enter(data.user);
+    } else if (authMode === 'signup') {
+      if (pass.length < 8) throw new Error('Use at least 8 characters for your password.');
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { emailRedirectTo: HOME } });
+      if (error) throw error;
+      if (data.session) await enter(data.user);
+      else setAuth('signin', 'Check your email for a link to confirm your account, then sign in.', 'ok');
+    } else if (authMode === 'forgot') {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: HOME + '?reset=1' });
+      if (error) throw error;
+      setAuth('signin', 'If that email has an account, a reset link is on its way.', 'ok');
+    } else if (authMode === 'newpass') {
+      if (pass.length < 8) throw new Error('Use at least 8 characters for your password.');
+      const { data, error } = await sb.auth.updateUser({ password: pass });
+      if (error) throw error;
+      recovering = false; await enter(data.user, false, 'Your password has been changed.');
+    } else if (authMode === 'mfa') {
+      const f = (await sb.auth.mfa.listFactors()).data?.totp?.[0];
+      if (!f) throw new Error('No authenticator is set up for this account.');
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code });
+      if (error) throw new Error('That code didn\'t work. Check the time on your device and try the newest code.');
+      await enter(pendingUser);
+    }
+  } catch (err) { note('auMsg', errText(err), 'err'); }
+  btn.disabled = false;
+});
+
+async function enter(u, offline, msg) {
+  if (!u) return setAuth('signin');
+  if (!offline) {
+    try {
+      const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') { pendingUser = u; return setAuth('mfa'); }
+    } catch (e) {}
+    if (recovering) { pendingUser = u; return setAuth('newpass'); }
+  }
+  user = { id: u.id, email: u.email }; store.set('ot.lastUser', user);
+  if (location.search) history.replaceState(null, '', HOME);
+  adoptLocal(); loadData('u.' + user.id + '.');
+  $('acctBtn').textContent = user.email ? user.email.split('@')[0] : 'Account'; $('acctBtn').hidden = false;
+  startApp();
+  if (msg) say(msg, 'ok', '');
+  sync();
+}
+// the first person to sign in on this device takes over stats recorded before accounts existed
+function adoptLocal() {
+  if (store.get('ot.adopted', null)) return;
+  const had = store.get('ot.v2.sessions', null) || store.get('ot.history', null) || store.get('ot.session', null);
+  store.set('ot.adopted', user.id);
+  if (!had) return;
+  loadData(''); const s = sessions, a = active;
+  loadData('u.' + user.id + '.');
+  if (!sessions.length && !active) { sessions = s; active = a; saveAll(); }
+  try { for (const k of ['ot.v2.sessions', 'ot.v2.active', 'ot.session', 'ot.history']) localStorage.removeItem(k); } catch (e) {}
+}
+async function signOut() {
+  clearTimeout(timer); busy = true;
+  try { await sb.auth.signOut({ scope: navigator.onLine ? 'global' : 'local' }); } catch (e) {}
+  user = null; pendingUser = null; store.set('ot.lastUser', null); $('acctBtn').textContent = 'Account';
+  sessions = []; active = null; NS = 'none.';
+  setAuth('signin', 'You\'re signed out.', 'ok');
+}
+$('signOut').onclick = signOut;
+$('acctBtn').onclick = () => { if (user) go('account'); };
+
+// ---- account page: two-step verification, password, sync ----
+async function drawAccount() {
+  if (!sb || !user) return;
+  $('acEmail').textContent = 'Signed in as ' + user.email;
+  drawSync(); note('mfaMsg', ''); note('acPassMsg', '');
+  $('mfaEnroll').hidden = true; $('mfaVerify').hidden = true; enrollId = null;
+  if (!navigator.onLine) { $('mfaState').textContent = 'Connect to the internet to manage two-step verification.'; $('mfaOn').hidden = $('mfaOff').hidden = true; return; }
+  const { data } = await sb.auth.mfa.listFactors();
+  const on = !!(data && data.totp && data.totp.length);
+  $('mfaState').textContent = on ? 'On. You\'ll enter a code from your authenticator app each time you sign in.' : 'Off. Turn it on so a stolen password isn\'t enough to get into your account.';
+  $('mfaOn').hidden = on; $('mfaOff').hidden = !on; $('mfaOff').textContent = 'Turn off';
+}
+$('mfaOn').onclick = async () => {
+  note('mfaMsg', 'Setting up…');
+  const { data: list } = await sb.auth.mfa.listFactors();
+  for (const f of (list && list.all) || []) if (f.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: f.id });
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Opening trainer ' + new Date().toISOString().slice(0, 10) });
+  if (error) return note('mfaMsg', errText(error), 'err');
+  enrollId = data.id; $('mfaQR').src = data.totp.qr_code; $('mfaSecret').textContent = data.totp.secret;
+  $('mfaEnroll').hidden = false; $('mfaOn').hidden = true; $('mfaVerify').hidden = false; note('mfaMsg', ''); $('mfaCode').focus();
+};
+$('mfaVerify').onclick = async () => {
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: enrollId, code: $('mfaCode').value.replace(/\D/g, '') });
+  if (error) return note('mfaMsg', 'That code didn\'t work. Try the newest code from your app.', 'err');
+  await drawAccount(); note('mfaMsg', 'Two-step verification is on.', 'ok');
+};
+let offArmed = 0;
+$('mfaOff').onclick = async () => {
+  if (Date.now() - offArmed > 4000) { offArmed = Date.now(); $('mfaOff').textContent = 'Tap again to turn off'; return; }
+  const { data } = await sb.auth.mfa.listFactors();
+  for (const f of (data && data.totp) || []) { const { error } = await sb.auth.mfa.unenroll({ factorId: f.id }); if (error) return note('mfaMsg', errText(error), 'err'); }
+  await sb.auth.refreshSession().catch(() => {});
+  await drawAccount(); note('mfaMsg', 'Two-step verification is off.', 'ok');
+};
+$('acPassGo').onclick = async () => {
+  const p = $('acPass').value;
+  if (p.length < 8) return note('acPassMsg', 'Use at least 8 characters.', 'err');
+  const { error } = await sb.auth.updateUser({ password: p });
+  if (error) return note('acPassMsg', errText(error), 'err');
+  $('acPass').value = ''; note('acPassMsg', 'Password changed.', 'ok');
+};
+
+// ---- sync: finished sessions go up to the account; sessions from other devices come down ----
+function drawSync() {
+  if (!$('v-account').classList.contains('on')) return;
+  const last = store.get(K('lastSync'), 0);
+  $('syncState').textContent = syncing ? 'Syncing…' : !navigator.onLine ? 'Offline. Your practice is saved on this device and will sync when you\'re back online.' : syncErr ? 'Last sync failed: ' + syncErr : last ? 'Synced ' + fmtDate(last) + '.' : 'Not synced yet.';
+}
+async function sync() {
+  if (!sb || !user || syncing || !navigator.onLine) return drawSync();
+  const uid0 = user.id; syncing = true; drawSync();
+  try {
+    const pend = sessions.filter(s => !s.synced);
+    if (pend.length) {
+      const { error } = await sb.from('sessions').upsert(pend.map(s => ({ user_id: uid0, id: s.id, started_at: new Date(s.start).toISOString(), data: s })), { onConflict: 'user_id,id' });
+      if (error) throw error;
+      for (const s of pend) s.synced = true;
+    }
+    const { data, error } = await sb.from('sessions').select('id,data').order('started_at');
+    if (error) throw error;
+    if (!user || user.id !== uid0) return;
+    const have = new Set(sessions.map(s => s.id));
+    for (const r of data) if (!have.has(r.id)) sessions.push({ ...r.data, id: r.id, synced: true });
+    sessions.sort((a, b) => a.start - b.start);
+    saveAll(); store.set(K('lastSync'), Date.now()); syncErr = '';
+    if ($('v-history').classList.contains('on')) drawHistory();
+    if ($('v-dashboard').classList.contains('on')) drawDash();
+  } catch (e) { syncErr = errText(e); }
+  finally { syncing = false; drawSync(); }
+}
+syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 300); };
+$('syncNow').onclick = sync;
+addEventListener('online', () => { syncSoon(); drawSync(); });
+addEventListener('offline', drawSync);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(); });
+
+async function boot() {
+  if (!sb) { loadData(''); startApp(); return; }
+  sb.auth.onAuthStateChange((ev, session) => setTimeout(() => {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; if (session) enter(session.user); }
+    if (ev === 'SIGNED_OUT' && user) { user = null; setAuth('signin'); }
+  }, 0));
+  let session = null;
+  try { session = (await sb.auth.getSession()).data.session; } catch (e) {}
+  if (session) return enter(session.user);
+  const last = store.get('ot.lastUser', null);
+  if (last && !navigator.onLine) return enter(last, true);
+  setAuth(recovering ? 'forgot' : 'signin', recovering ? 'That reset link has expired. Request a new one.' : '', recovering ? 'err' : '');
+}
+
+boot();
 // offline support: when a new version is installed, reload once so it shows up right away
 try {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
