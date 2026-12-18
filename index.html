@@ -74,6 +74,9 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .card h2{font-size:30px;line-height:1.1;margin:0 0 12px}
 .card .res{font-size:17px;margin:0 0 18px}
 .card .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.card .btns.col{flex-direction:column;align-items:stretch;max-width:280px;margin:0 auto}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,12,16,.55);z-index:50;padding:20px}
+.modal.on{display:grid}
 b.ok{color:var(--ok)}b.no{color:var(--bad)}
 
 /* panels */
@@ -156,6 +159,12 @@ tr.click{cursor:pointer}tr.click:hover td{background:light-dark(#faf7f0,#262a31)
  <span class="sp"></span>
  <button id="flip" class="ghost">Flip board</button>
 </header>
+
+<div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="card">
+ <h2 id="cfT" style="font-size:24px">End this session?</h2>
+ <p class="res" id="cfB"></p>
+ <div class="btns col"><button class="pri" id="cfYes">End session</button><button id="cfNo">Keep practicing</button></div>
+</div></div>
 
 <!-- TRAIN -->
 <section class="view on" id="v-train"><div class="wrap split">
@@ -3988,7 +3997,7 @@ class Board {
 
 const TB = new Board($('trainBoard'), 'tb');
 TB.el.insertAdjacentHTML('beforeend', `<div class="over" id="done"><div class="card"><p class="k">Line complete</p><h2 id="dName"></h2><p class="res" id="dRes"></p>
-  <div class="btns"><button id="endFromCard">End session</button><button id="again">Repeat this line</button><button class="pri" id="next">Next opening</button></div></div></div>`);
+  <div class="btns col"><button class="pri" id="next">Next opening</button><button id="again">Repeat this line</button><button id="endFromCard">End session</button></div></div></div>`);
 const RB = new Board($('replayBoard'), 'rb');
 
 // ---- training state ----
@@ -4277,10 +4286,22 @@ $('skip').onclick = skip;
 $('prevLine').onclick = prevLine;
 $('reveal').onclick = reveal;
 $('startSess').onclick = startSession;
-$('endSess').onclick = endSession;
-$('endFromCard').onclick = endSession;
+function askEnd() {
+  if (!active) return;
+  const n = active.attempts.length, partial = cur && !isDone() && ply > 0;
+  $('cfB').textContent = (n ? `You've completed ${n} line${n > 1 ? 's' : ''} this session. You'll see a summary next.` : 'No lines are finished yet, so nothing will be saved.') + (partial ? ' The line in progress won\'t be recorded.' : '');
+  $('confirm').classList.add('on'); $('cfNo').focus();
+}
+const closeConfirm = () => $('confirm').classList.remove('on');
+$('endSess').onclick = askEnd;
+$('endFromCard').onclick = askEnd;
+$('cfNo').onclick = closeConfirm;
+$('cfYes').onclick = () => { closeConfirm(); endSession(); };
+$('confirm').addEventListener('click', e => { if (e.target === $('confirm')) closeConfirm(); });
 addEventListener('keydown', e => {
   if ($('v-replay').classList.contains('on') && rep) { if (e.key === 'ArrowRight') step(rep.k + 1); if (e.key === 'ArrowLeft') step(rep.k - 1); }
+  if (e.key === 'Escape') closeConfirm();
+  if ($('confirm').classList.contains('on')) return;
   if ((e.key === 'Enter' || e.key === ' ') && isDone() && $('v-train').classList.contains('on')) { e.preventDefault(); startLine(); }
 });
 
