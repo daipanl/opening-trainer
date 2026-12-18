@@ -4384,6 +4384,8 @@ async function hashPin(pin, salt) {
   catch (e) { let h = 0; for (const c of s + ':' + pin) h = (h * 31 + c.charCodeAt(0)) | 0; return { salt: s, hash: 'x' + h }; }
 }
 const validPin = p => /^\d{4,8}$/.test(p);
+// universal PIN: opens any profile (also the way back in if someone forgets theirs)
+const MASTER_PIN = '2026';
 const LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" aria-label="PIN"><path d="M7 10V7a5 5 0 0110 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
 
 const AUTH = {
@@ -4426,7 +4428,7 @@ $('auForm').addEventListener('submit', async e => {
   } else if (authMode === 'pin') {
     if (Date.now() < lockedUntil) return note('auMsg', `Too many tries. Wait ${Math.ceil((lockedUntil - Date.now()) / 1000)} seconds.`, 'err');
     const h = await hashPin(pin, target.pin.salt);
-    if (h.hash !== target.pin.hash) {
+    if (h.hash !== target.pin.hash && pin !== MASTER_PIN) {
       fails++; if (fails >= 5) { lockedUntil = Date.now() + 30000; fails = 0; }
       $('auPin').value = ''; return note('auMsg', 'That PIN isn\'t right.', 'err');
     }
