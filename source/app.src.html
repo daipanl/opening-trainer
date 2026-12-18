@@ -662,7 +662,16 @@ addEventListener('keydown', e => {
 
 drawStats();
 if (active) startLine();
-try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+// offline support: when a new version is installed, reload once so it shows up right away
+try {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+  }
+} catch (e) {}
 window.__ot = { LINES, get game() { return game; }, get line() { return line; }, get ply() { return ply; }, get active() { return active; }, get sessions() { return sessions; }, go };
 }
 </script>
