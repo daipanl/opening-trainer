@@ -9,29 +9,35 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!--PWA-->
 <title>Opening trainer</title>
-<meta name="claude:search" content="A chess opening trainer for playing the Black side. White's moves play out on a full chess board with the last move highlighted and arrowed, and you answer with the book reply; wrong moves get a retry, then a hint. Each finished line reveals its name, such as Italian Game or Scotch Gambit, and session stats track completions and accuracy.">
+<meta name="claude:search" content="A chess opening trainer for playing the Black side. White's moves play out on a full chess board with the last move highlighted and arrowed, and you answer with the book reply; wrong moves get a retry, then a hint. Practice happens in sessions with a summary at the end, a session history that replays your mistakes move by move, and a weekly and monthly metrics dashboard.">
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#f4f1ea,#15171b);--panel:light-dark(#ffffff,#1f2228);--ink:light-dark(#1b1d21,#eceae4);--mute:light-dark(#6b6f78,#9ea3ad);
- --line:light-dark(#e2ddd2,#2d3139);--lt:#eedcb4;--dk:#b07d52;--acc:#e0402a;--ok:#1f9d55;--bad:#d7263d;--hint:#f2b705;--arrow:rgba(230,120,20,.85)}
+ --line:light-dark(#e2ddd2,#2d3139);--lt:#eedcb4;--dk:#b07d52;--acc:#e0402a;--ok:#1f9d55;--bad:#d7263d;--hint:#f2b705}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:calc(10px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
 h1{font-size:22px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
-header .sub{color:var(--mute);font-size:14px}
 header .sp{flex:1}
+nav{display:flex;gap:4px;background:light-dark(#e7e2d6,#23262d);padding:4px;border-radius:14px}
+nav button{border:0;background:none;min-height:40px;padding:0 16px}
+nav button.on{background:var(--panel);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:none}
 button:disabled{opacity:.4;cursor:default}
-main{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:22px;align-items:start;padding:4px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));max-width:1400px;margin:0 auto}
-@media (orientation:portrait),(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+.view{display:none}.view.on{display:block}
+.wrap{padding:4px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));max-width:1400px;margin:0 auto}
+.split{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:22px;align-items:start}
+@media (orientation:portrait),(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
 
-/* board with rank labels on the left and file labels along the bottom */
+/* board: rank labels left, file labels bottom */
 .bwrap{--sz:min(calc(100dvh - 120px),calc(62vw - 40px));display:grid;grid-template-columns:22px var(--sz);grid-template-rows:var(--sz) 24px;justify-content:center}
-@media (orientation:portrait),(max-width:820px){.bwrap{--sz:max(280px,min(calc(100vw - 60px),calc(100dvh - 330px)))}}
+@media (orientation:portrait),(max-width:820px){.bwrap{--sz:max(280px,min(calc(100vw - 60px),calc(100dvh - 360px)))}}
 .ranks{display:grid;grid-template-rows:repeat(8,1fr);align-items:center;justify-items:center;color:var(--mute);font-size:14px;font-weight:600}
 .files{grid-column:2;display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;align-items:center;color:var(--mute);font-size:14px;font-weight:600}
 .board{position:relative;width:var(--sz);height:var(--sz);border-radius:6px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);touch-action:none}
@@ -50,7 +56,6 @@ main{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:22px;align-it
 .pc{position:absolute;width:12.5%;height:12.5%;background-size:100% 100%;will-change:transform;z-index:2}
 .pc.anim{transition:transform .32s cubic-bezier(.3,.7,.3,1)}
 .pc.drag{z-index:10;transition:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
-.pc.ghost{opacity:.35}
 svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .badge{position:absolute;width:5%;height:5%;min-width:22px;min-height:22px;border-radius:50%;display:grid;place-items:center;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:translate(-55%,45%)}
 .badge svg{width:62%;height:62%}
@@ -58,23 +63,28 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .board.shake{animation:shake .35s}
 
-/* finished-line card over the board */
-.done{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,12,16,.55);z-index:20;padding:6%}
-.done.on{display:grid}
+/* card over the board */
+.over{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,12,16,.55);z-index:20;padding:6%}
+.over.on{display:grid}
 .card{background:var(--panel);color:var(--ink);border-radius:18px;padding:26px 26px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .card .k{font-size:14px;color:var(--mute);margin:0 0 6px}
 .card h2{font-size:30px;line-height:1.1;margin:0 0 12px}
 .card .res{font-size:17px;margin:0 0 18px}
-.card .res b.ok{color:var(--ok)}.card .res b.no{color:var(--bad)}
+.card .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+b.ok{color:var(--ok)}b.no{color:var(--bad)}
 
-/* side panel */
+/* panels */
 aside{display:grid;gap:14px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .msg{font-size:19px;font-weight:600;min-height:28px}
 .msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}.msg.hint{color:light-dark(#9a6b00,var(--hint))}
 .msub{color:var(--mute);font-size:15px;margin-top:2px;min-height:22px}
-.moves{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px;margin-top:12px;max-height:112px;overflow:auto}
+.moves{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:15px;margin-top:12px;max-height:160px;overflow:auto}
 .moves span{white-space:nowrap}.moves .n{color:var(--mute)}.moves .b{font-weight:600}
+.moves .mv{cursor:pointer;border-radius:6px;padding:2px 5px}
+.moves .mv.cur{background:light-dark(#f0e6cf,#3a3326)}
+.moves .mv.err{color:var(--bad)}
+.moves sup{font-size:11px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat .v{font-size:30px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
@@ -82,13 +92,38 @@ aside{display:grid;gap:14px}
 .stat.a .v{color:var(--acc)}
 .small{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;margin-top:12px}
 .small b{color:var(--ink);font-variant-numeric:tabular-nums}
-h3{font-size:15px;margin:0 0 8px;font-weight:700}
-details summary{cursor:pointer;font-weight:700;font-size:15px;min-height:28px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
-td,th{text-align:left;padding:6px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-th{color:var(--mute);font-weight:600;border-top:0}
+h2.t{font-size:30px;line-height:1.1;margin:8px 0 4px}
+p.lead{color:var(--mute);margin:0 0 18px}
+h3{font-size:16px;margin:0 0 10px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:10px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+th{color:var(--mute);font-weight:600;border-top:0;font-size:13px}
 td.r,th.r{text-align:right}
-.empty{color:var(--mute);font-size:14px}
+tr.click{cursor:pointer}tr.click:hover td{background:light-dark(#faf7f0,#262a31)}
+.chev{color:var(--mute);font-size:20px}
+.empty{color:var(--mute);font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px}
+.start{text-align:center;padding:26px 18px}
+.start h2{font-size:26px;margin:0 0 6px}
+.start p{color:var(--mute);margin:0 0 18px}
+.pill{display:inline-block;font-size:13px;font-weight:500;padding:2px 8px;border-radius:99px;background:light-dark(#efe9dc,#2b2f37);color:var(--mute)}
+.pill.ok{background:light-dark(#dff3e7,#173726);color:var(--ok)}
+.pill.no{background:light-dark(#fbe3e6,#3a1a20);color:var(--bad)}
+.back{border:0;background:none;padding:0 6px 0 0;color:var(--acc);font-weight:600}
+.cov{height:8px;border-radius:4px;background:light-dark(#ece6d8,#2b2f37);overflow:hidden;min-width:60px}
+.cov i{display:block;height:100%;background:var(--acc);border-radius:4px}
+/* bar chart: lines per day */
+.chart{position:relative;height:170px;display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;align-items:end;border-bottom:1px solid var(--line);padding-top:20px}
+.chart .c{height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative}
+.chart .c i{display:block;width:70%;max-width:14px;background:var(--acc);border-radius:4px 4px 0 0}
+.chart .c:hover i,.chart .c.on i{background:light-dark(#b52d1b,#ff7a63)}
+.chart .tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:8px;white-space:nowrap;display:none;z-index:2}
+.chart .c.on .tip,.chart .c:hover .tip{display:block}
+.chart .c:nth-child(-n+6) .tip{left:0;transform:none}.chart .c:nth-last-child(-n+5) .tip{left:auto;right:0;transform:none}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:6px}
+.gmax{position:absolute;top:0;left:0;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.pc.anim{transition:none}.sq.hint::after{animation:none}.board.shake{animation:none}}
 </style>
 <style>
@@ -98,45 +133,35 @@ td.r,th.r{text-align:right}
 <body>
 <header>
  <h1>Opening trainer</h1>
- <span class="sub">You play Black</span>
+ <nav id="nav">
+  <button data-v="train" class="on">Train</button>
+  <button data-v="history">History</button>
+  <button data-v="dashboard">Dashboard</button>
+ </nav>
  <span class="sp"></span>
- <button id="flip" title="Flip board">Flip board</button>
+ <button id="flip" class="ghost">Flip board</button>
 </header>
-<main>
- <div class="bwrap">
-  <div class="ranks" id="ranks"></div>
-  <div class="board" id="board">
-   <div class="sqs" id="sqs"></div>
-   <div class="pcs" id="pcs"></div>
-   <svg class="arrows" id="arrows" viewBox="0 0 8 8">
-    <defs><marker id="ah" markerWidth="4" markerHeight="4" refX="2.05" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="rgba(230,120,20,.9)"/></marker></defs>
-    <g id="arrowg"></g>
-   </svg>
-   <div id="badges"></div>
-   <div class="done" id="done">
-    <div class="card">
-     <p class="k">Line complete</p>
-     <h2 id="dName">Opening</h2>
-     <p class="res" id="dRes"></p>
-     <button class="pri" id="next">Next opening</button>
-    </div>
-   </div>
-  </div>
-  <div class="files" id="files"></div>
- </div>
 
+<!-- TRAIN -->
+<section class="view on" id="v-train"><div class="wrap split">
+ <div id="trainBoard"></div>
  <aside>
-  <div class="box">
+  <div class="box start" id="startBox">
+   <h2>Ready to practice?</h2>
+   <p>You play Black. Each line is picked at random from the ones you've practiced least.</p>
+   <button class="pri" id="startSess">Start session</button>
+  </div>
+  <div class="box" id="playBox" hidden>
    <div class="msg" id="msg">Get ready…</div>
-   <div class="msub" id="msub">White moves first. Find Black's book reply.</div>
+   <div class="msub" id="msub"></div>
    <div class="moves" id="moves"></div>
    <div class="acts">
+    <button id="prevLine" disabled>‹ Previous opening</button>
     <button id="reveal" disabled>Show the move</button>
     <button id="skip">Skip line</button>
    </div>
   </div>
-
-  <div class="box">
+  <div class="box" id="sessBox" hidden>
    <h3>This session</h3>
    <div class="stats">
     <div class="stat"><div class="v" id="sDone">0</div><div class="l">Completed</div></div>
@@ -145,29 +170,85 @@ td.r,th.r{text-align:right}
     <div class="stat"><div class="v" id="sStreak">0</div><div class="l">Streak</div></div>
    </div>
    <div class="small">
-    <span>Moves right first try <b id="sFirst">0</b> / <b id="sMoves">0</b></span>
+    <span>Right first try <b id="sFirst">0</b> / <b id="sMoves">0</b></span>
     <span>Mistakes <b id="sMiss">0</b></span>
     <span>Hints <b id="sHints">0</b></span>
     <span>Shown <b id="sShown">0</b></span>
-    <span>Best streak <b id="sBest">0</b></span>
     <span>Time <b id="sTime">0:00</b></span>
    </div>
-   <details style="margin-top:12px">
-    <summary>By opening</summary>
-    <table><thead><tr><th>Line</th><th class="r">Played</th><th class="r">Correct</th><th class="r">Accuracy</th></tr></thead><tbody id="byLine"></tbody></table>
-   </details>
-   <div class="acts"><button id="newSess">End session &amp; start new</button></div>
-  </div>
-
-  <div class="box">
-   <details>
-    <summary>Past sessions</summary>
-    <table><thead><tr><th>Date</th><th class="r">Completed</th><th class="r">Correct</th><th class="r">Accuracy</th></tr></thead><tbody id="hist"></tbody></table>
-    <p class="empty" id="histEmpty">Finished sessions appear here. They are kept on this device only.</p>
-   </details>
+   <div class="acts"><button class="pri" id="endSess">End session</button></div>
   </div>
  </aside>
-</main>
+</div></section>
+
+<!-- SESSION SUMMARY / DETAIL -->
+<section class="view" id="v-session"><div class="wrap">
+ <button class="back" id="sessBack">‹ All sessions</button>
+ <h2 class="t" id="sessTitle">Session</h2>
+ <p class="lead" id="sessSub"></p>
+ <div class="kpis box" id="sessKpis"></div>
+ <div class="box" style="margin-top:14px">
+  <h3>By line</h3>
+  <table><thead><tr><th>Line</th><th class="r">Played</th><th class="r">Correct</th><th class="r">Accuracy</th><th class="r">Mistakes</th><th class="r">Hints</th></tr></thead><tbody id="sessLines"></tbody></table>
+ </div>
+ <div class="box" style="margin-top:14px">
+  <h3>Every line in order <span class="pill">tap one to retrace it move by move</span></h3>
+  <table><thead><tr><th>#</th><th>Line</th><th>Result</th><th class="r">Mistakes</th><th></th></tr></thead><tbody id="sessAttempts"></tbody></table>
+  <p class="empty" id="sessLegacy" hidden>This session was recorded before move-by-move history was added, so only its totals are kept.</p>
+ </div>
+ <div class="acts" id="sessActs"></div>
+</div></section>
+
+<!-- REPLAY -->
+<section class="view" id="v-replay"><div class="wrap split">
+ <div id="replayBoard"></div>
+ <aside>
+  <div class="box">
+   <button class="back" id="repBack">‹ Back to session</button>
+   <h3 id="repName" style="margin-top:8px;font-size:20px">Line</h3>
+   <div class="msg" id="repMsg"></div>
+   <div class="msub" id="repSub"></div>
+   <div class="moves" id="repMoves"></div>
+   <div class="acts">
+    <button id="repFirst" aria-label="First move">|‹</button>
+    <button id="repPrev" aria-label="Previous move">‹ Prev</button>
+    <button id="repNext" aria-label="Next move">Next ›</button>
+    <button id="repLast" aria-label="Last move">›|</button>
+    <button class="pri" id="repErr">Next mistake</button>
+   </div>
+  </div>
+ </aside>
+</div></section>
+
+<!-- HISTORY -->
+<section class="view" id="v-history"><div class="wrap">
+ <h2 class="t">Sessions history</h2>
+ <p class="lead">Every session you've finished, newest first. Tap one to see its lines and retrace your mistakes.</p>
+ <div class="box">
+  <table><thead><tr><th>Date</th><th class="r">Length</th><th class="r">Lines</th><th class="r">Correct</th><th class="r">Accuracy</th><th></th></tr></thead><tbody id="histRows"></tbody></table>
+  <p class="empty" id="histEmpty">No finished sessions yet. Start one from Train, and end it when you're done.</p>
+ </div>
+</div></section>
+
+<!-- DASHBOARD -->
+<section class="view" id="v-dashboard"><div class="wrap">
+ <h2 class="t" id="dashTitle">Metrics</h2>
+ <p class="lead" id="dashLead"></p>
+ <div class="grid2">
+  <div class="box"><h3>Past 7 days</h3><div class="kpis" id="k7"></div></div>
+  <div class="box"><h3>Past 30 days</h3><div class="kpis" id="k30"></div></div>
+ </div>
+ <div class="box" style="margin-top:14px">
+  <h3>Lines practiced per day, past 30 days</h3>
+  <div class="chart" id="chart"></div>
+  <div class="axis" id="axis"></div>
+ </div>
+ <div class="box" style="margin-top:14px">
+  <h3>Every line, all time</h3>
+  <table><thead><tr><th>Line</th><th class="r">Played</th><th>Share</th><th class="r">Correct</th><th class="r">Accuracy, 30 days</th></tr></thead><tbody id="dashLines"></tbody></table>
+ </div>
+ <p class="empty" style="margin-top:12px">Stats are stored on this device only.</p>
+</div></section>
 
 <script>
 /*CHESSJS*/
@@ -180,90 +261,120 @@ const LINES = /*LINES*/;
 const {Chess} = ChessLib;
 const $ = id => document.getElementById(id);
 const FILES = 'abcdefgh';
+const DAY = 864e5;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = (a, b) => b ? Math.floor(100 * a / b) + '%' : '–';
+const fmtT = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}h ${m}m` : `${m}:${String(s % 60).padStart(2, '0')}`; };
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-// ---- session metrics ----
-const newSession = () => ({ start: Date.now(), done: 0, clean: 0, moves: 0, first: 0, miss: 0, hints: 0, shown: 0, streak: 0, best: 0, skipped: 0, by: {} });
-let S = store.get('ot.session', null) || newSession();
-let hist = store.get('ot.history', []);
+// ---- storage: finished sessions + the active one ----
+let sessions = store.get('ot.v2.sessions', null);
+let active = store.get('ot.v2.active', null);
+if (!sessions) { // bring over totals from the first version of the app
+  sessions = [];
+  const oldS = store.get('ot.session', null), oldH = store.get('ot.history', []);
+  const legacy = h => ({ id: 'legacy-' + h.start, start: h.start, end: h.end || h.start, attempts: [], legacy: { lines: h.done || 0, clean: h.clean || 0, moves: h.moves || 0, first: h.first || 0, miss: h.miss || 0, hints: h.hints || 0, shown: h.shown || 0 } });
+  for (const h of oldH) sessions.push(legacy(h));
+  if (oldS && (oldS.done || oldS.moves)) sessions.push(legacy({ ...oldS, end: Date.now() }));
+  store.set('ot.v2.sessions', sessions);
+}
+const saveAll = () => { store.set('ot.v2.sessions', sessions); store.set('ot.v2.active', active); };
 let blackBottom = store.get('ot.blackBottom', true);
-let bag = [];
 
-// ---- per-line state ----
-let game, line, ply, tries, hinted, lineMiss, lineHints, lineShown, lineFirst, busy, sel = null, lastMove = null, marks = {};
+// ---- metrics helpers ----
+function agg(atts) {
+  const a = { lines: 0, clean: 0, moves: 0, first: 0, miss: 0, hints: 0, shown: 0 };
+  for (const x of atts) { a.lines++; a.clean += x.clean ? 1 : 0; a.moves += x.n; a.first += x.first; a.miss += x.miss; a.hints += x.hints; a.shown += x.shown; }
+  return a;
+}
+const sessAgg = s => s.legacy ? s.legacy : agg(s.attempts);
+const allAttempts = () => sessions.flatMap(s => s.attempts).concat(active ? active.attempts : []);
 
-const pickLine = () => {
-  if (!bag.length) { bag = LINES.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } if (line && LINES[bag[bag.length - 1]] === line && bag.length > 1) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]]; }
-  return LINES[bag.pop()];
-};
-
-// ---- geometry ----
-const sqXY = sq => { const f = FILES.indexOf(sq[0]), r = +sq[1] - 1; return blackBottom ? { x: 7 - f, y: r } : { x: f, y: 7 - r }; };
-const xySq = (x, y) => blackBottom ? FILES[7 - x] + (y + 1) : FILES[x] + (8 - y);
-
-function drawFrame() {
-  const ranks = [...Array(8)].map((_, i) => blackBottom ? i + 1 : 8 - i);
-  const files = blackBottom ? [...FILES].reverse() : [...FILES];
-  $('ranks').innerHTML = ranks.map(r => `<span>${r}</span>`).join('');
-  $('files').innerHTML = files.map(f => `<span>${f}</span>`).join('');
-  let h = '';
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const s = xySq(x, y); const light = (FILES.indexOf(s[0]) + +s[1]) % 2 === 1; h += `<div class="sq ${light ? 'l' : 'd'}" data-sq="${s}"></div>`; }
-  $('sqs').innerHTML = h;
+// ---- line choice: least-practiced first across all sessions, random among ties ----
+function pickLine(avoid) {
+  const count = Object.fromEntries(LINES.map(l => [l.name, 0]));
+  for (const a of allAttempts()) if (a.line in count) count[a.line]++;
+  let pool = LINES.filter(l => l.name !== avoid);
+  const min = Math.min(...pool.map(l => count[l.name]));
+  pool = pool.filter(l => count[l.name] === min);
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function drawPieces(anim) {
-  const out = [];
-  for (const row of game.board()) for (const p of row) if (p) {
-    const { x, y } = sqXY(p.square);
-    out.push(`<div class="pc ${p.color}${p.type}" data-sq="${p.square}" style="left:${x * 12.5}%;top:${y * 12.5}%"></div>`);
-  }
-  $('pcs').innerHTML = out.join('');
-  if (anim) {
-    const el = $('pcs').querySelector(`[data-sq="${anim.to}"]`);
-    if (el) {
-      const a = sqXY(anim.from), b = sqXY(anim.to);
-      el.style.transform = `translate(${(a.x - b.x) * 100}%,${(a.y - b.y) * 100}%)`;
-      el.getBoundingClientRect();
-      el.classList.add('anim'); el.style.transform = '';
-    }
-  }
-  drawMarks();
-}
-
-function drawMarks() {
-  for (const el of $('sqs').children) {
-    const s = el.dataset.sq, c = el.classList;
-    c.toggle('last', !!lastMove && (lastMove.from === s || lastMove.to === s) && !marks[s]);
-    c.toggle('sel', sel === s);
-    c.toggle('good', marks[s] === 'good'); c.toggle('wrong', marks[s] === 'wrong'); c.toggle('hint', marks[s] === 'hint');
-    c.remove('dot', 'cap');
-  }
-  if (sel) for (const m of game.moves({ square: sel, verbose: true })) {
-    const el = $('sqs').querySelector(`[data-sq="${m.to}"]`); el.classList.add(m.captured ? 'cap' : 'dot');
-  }
-  // arrow for White's last move
-  let a = '';
-  if (lastMove && lastMove.color === 'w') {
-    const p = sqXY(lastMove.from), q = sqXY(lastMove.to);
-    const x1 = p.x + .5, y1 = p.y + .5, x2 = q.x + .5, y2 = q.y + .5, len = Math.hypot(x2 - x1, y2 - y1), k = (len - .5) / len;
-    a = `<line x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * k}" y2="${y1 + (y2 - y1) * k}" stroke="var(--arrow)" stroke-width=".16" stroke-linecap="round" marker-end="url(#ah)"/>`;
-  }
-  $('arrowg').innerHTML = a;
-}
-
+// ---- board component ----
 const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_NO = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
-function badge(sq, ok) {
-  const { x, y } = sqXY(sq);
-  $('badges').innerHTML = `<div class="badge ${ok ? 'ok' : 'no'}" style="left:${(x + 1) * 12.5}%;top:${y * 12.5}%">${ok ? ICON_OK : ICON_NO}</div>`;
+const ARROW = { w: 'rgba(230,120,20,.88)', bad: 'rgba(215,38,61,.85)', good: 'rgba(31,157,85,.9)' };
+const boards = [];
+class Board {
+  constructor(host, id) {
+    this.id = id;
+    host.innerHTML = `<div class="bwrap"><div class="ranks"></div><div class="board"><div class="sqs"></div><div class="pcs"></div>
+      <svg class="arrows" viewBox="0 0 8 8"><defs>${Object.entries(ARROW).map(([k, c]) => `<marker id="${id}-${k}" markerWidth="4" markerHeight="4" refX="2.05" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="${c}"/></marker>`).join('')}</defs><g></g></svg>
+      <div class="badges"></div></div><div class="files"></div></div>`;
+    this.el = host.querySelector('.board');
+    this.st = { fen: new Chess().fen(), last: null, marks: {}, sel: null, dots: [], arrows: [] };
+    boards.push(this); this.frame();
+  }
+  xy(sq) { const f = FILES.indexOf(sq[0]), r = +sq[1] - 1; return blackBottom ? { x: 7 - f, y: r } : { x: f, y: 7 - r }; }
+  sq(x, y) { return blackBottom ? FILES[7 - x] + (y + 1) : FILES[x] + (8 - y); }
+  at(cx, cy) { const r = this.el.getBoundingClientRect(), x = Math.floor((cx - r.left) / r.width * 8), y = Math.floor((cy - r.top) / r.height * 8); return x < 0 || y < 0 || x > 7 || y > 7 ? null : this.sq(x, y); }
+  frame() {
+    const host = this.el.parentNode;
+    host.querySelector('.ranks').innerHTML = [...Array(8)].map((_, i) => `<span>${blackBottom ? i + 1 : 8 - i}</span>`).join('');
+    host.querySelector('.files').innerHTML = (blackBottom ? [...FILES].reverse() : [...FILES]).map(f => `<span>${f}</span>`).join('');
+    let h = '';
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const s = this.sq(x, y); h += `<div class="sq ${(FILES.indexOf(s[0]) + +s[1]) % 2 ? 'l' : 'd'}" data-sq="${s}"></div>`; }
+    this.el.querySelector('.sqs').innerHTML = h;
+    this.draw(); this.marks();
+  }
+  // draw pieces from a FEN; anim = {from,to} slides the moved piece in
+  draw(fen, anim) {
+    if (fen) this.st.fen = fen;
+    const g = new Chess(this.st.fen), out = [];
+    for (const row of g.board()) for (const p of row) if (p) { const { x, y } = this.xy(p.square); out.push(`<div class="pc ${p.color}${p.type}" data-sq="${p.square}" style="left:${x * 12.5}%;top:${y * 12.5}%"></div>`); }
+    const pcs = this.el.querySelector('.pcs'); pcs.innerHTML = out.join('');
+    if (anim) {
+      const el = pcs.querySelector(`[data-sq="${anim.to}"]`);
+      if (el) { const a = this.xy(anim.from), b = this.xy(anim.to); el.style.transform = `translate(${(a.x - b.x) * 100}%,${(a.y - b.y) * 100}%)`; el.getBoundingClientRect(); el.classList.add('anim'); el.style.transform = ''; }
+    }
+  }
+  set(o) { Object.assign(this.st, o); this.marks(); }
+  marks() {
+    const { last, marks, sel, dots, arrows } = this.st;
+    for (const el of this.el.querySelector('.sqs').children) {
+      const s = el.dataset.sq, c = el.classList;
+      c.toggle('last', !!last && (last.from === s || last.to === s) && !marks[s]);
+      c.toggle('sel', sel === s);
+      for (const k of ['good', 'wrong', 'hint']) c.toggle(k, marks[s] === k);
+      c.toggle('dot', dots.some(d => d.to === s && !d.cap)); c.toggle('cap', dots.some(d => d.to === s && d.cap));
+    }
+    this.el.querySelector('svg g').innerHTML = arrows.map(a => {
+      const p = this.xy(a.from), q = this.xy(a.to), x1 = p.x + .5, y1 = p.y + .5, x2 = q.x + .5, y2 = q.y + .5, len = Math.hypot(x2 - x1, y2 - y1), k = (len - .5) / len;
+      return `<line x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * k}" y2="${y1 + (y2 - y1) * k}" stroke="${ARROW[a.c]}" stroke-width=".16" stroke-linecap="round" marker-end="url(#${this.id}-${a.c})"/>`;
+    }).join('');
+  }
+  badge(sq, ok) { const b = this.el.querySelector('.badges'); if (!sq) { b.innerHTML = ''; return; } const { x, y } = this.xy(sq); b.innerHTML = `<div class="badge ${ok ? 'ok' : 'no'}" style="left:${(x + 1) * 12.5}%;top:${y * 12.5}%">${ok ? ICON_OK : ICON_NO}</div>`; }
+  shake() { this.el.classList.remove('shake'); void this.el.offsetWidth; this.el.classList.add('shake'); }
 }
-const clearBadge = () => { $('badges').innerHTML = ''; };
+
+const TB = new Board($('trainBoard'), 'tb');
+TB.el.insertAdjacentHTML('beforeend', `<div class="over" id="done"><div class="card"><p class="k">Line complete</p><h2 id="dName"></h2><p class="res" id="dRes"></p>
+  <div class="btns"><button id="again">Repeat this line</button><button class="pri" id="next">Next opening</button></div></div></div>`);
+const RB = new Board($('replayBoard'), 'rb');
+
+// ---- training state ----
+let game = new Chess(), line = null, ply = 0, tries = 0, hinted = false, cur = null, busy = true, timer = 0;
+// lines started this session, and where "Previous opening" points
+let played = [], pos = -1;
+const isDone = () => $('done').classList.contains('on');
+const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
 
 function say(text, cls, sub) { const m = $('msg'); m.textContent = text; m.className = 'msg' + (cls ? ' ' + cls : ''); $('msub').textContent = sub || ''; }
-
 function drawMoves() {
   const h = game.history(); let out = '';
   for (let i = 0; i < h.length; i += 2) out += `<span><span class="n">${i / 2 + 1}.</span> ${h[i]}${h[i + 1] ? ` <span class="b">${h[i + 1]}</span>` : ''}</span>`;
@@ -271,120 +382,253 @@ function drawMoves() {
   $('moves').scrollTop = 1e6;
 }
 
-// ---- flow ----
-function startLine() {
-  line = pickLine(); game = new Chess(); ply = 0; lastMove = null; marks = {}; sel = null;
-  lineMiss = 0; lineHints = 0; lineShown = 0; lineFirst = 0; busy = true;
-  $('done').classList.remove('on'); clearBadge();
-  drawPieces(); drawMoves(); $('reveal').disabled = true; $('skip').disabled = false;
+function startLine(l, fromBack) {
+  clearTimeout(timer);
+  line = l || pickLine(line && line.name);
+  if (!fromBack) { played = played.slice(0, pos + 1); played.push(line.name); pos = played.length - 1; }
+  game = new Chess(); ply = 0; busy = true;
+  cur = { line: line.name, moves: line.moves, start: Date.now(), n: Math.floor(line.moves.length / 2), first: 0, miss: 0, hints: 0, shown: 0, err: {} };
+  $('done').classList.remove('on'); TB.badge();
+  TB.draw(game.fen()); TB.set({ last: null, marks: {}, sel: null, dots: [], arrows: [] });
+  drawMoves(); $('reveal').disabled = true; $('skip').disabled = false; $('prevLine').disabled = pos < 1;
   say('White to move…', '', 'Watch White\'s move, then play Black\'s reply.');
-  setTimeout(whiteMove, 550);
+  drawStats();
+  later(whiteMove, 550);
 }
 
 function whiteMove() {
   if (ply >= line.moves.length) return finish();
   const m = game.move(line.moves[ply++]);
-  lastMove = m; marks = {}; clearBadge(); drawPieces(m); drawMoves();
-  if (ply >= line.moves.length) return setTimeout(finish, 700);
+  TB.badge(); TB.draw(game.fen(), m); TB.set({ last: m, marks: {}, sel: null, dots: [], arrows: [{ from: m.from, to: m.to, c: 'w' }] }); drawMoves();
+  if (ply >= line.moves.length) return later(finish, 700);
   tries = 0; hinted = false; busy = false;
   say('Your move', '', `White played ${m.san}. Find Black's reply.`);
 }
 
-function expected() { const c = new Chess(game.fen()); return c.move(line.moves[ply]); }
+function expected() { return new Chess(game.fen()).move(line.moves[ply]); }
+const errAt = () => cur.err[ply] || (cur.err[ply] = { wrong: [], hint: false, shown: false });
+function select(s) { TB.set({ sel: s, dots: s ? game.moves({ square: s, verbose: true }).map(m => ({ to: m.to, cap: !!m.captured })) : [] }); }
 
 function tryMove(from, to) {
   if (busy) return;
   const legal = game.moves({ square: from, verbose: true }).find(m => m.to === to);
-  sel = null;
-  if (!legal) { drawMarks(); return; }
+  select(null);
+  if (!legal) return;
   const want = expected();
   if (legal.from === want.from && legal.to === want.to) {
     const m = game.move({ from, to, promotion: want.promotion || 'q' }); ply++;
-    S.moves++; if (tries === 0) S.first++, lineFirst++;
-    lastMove = m; marks = { [m.from]: 'good', [m.to]: 'good' }; drawPieces(m); drawMoves(); badge(m.to, true);
+    if (tries === 0) cur.first++;
+    TB.draw(game.fen(), m); TB.set({ last: m, marks: { [m.from]: 'good', [m.to]: 'good' }, arrows: [] }); drawMoves(); TB.badge(m.to, true);
     say(tries === 0 ? 'Correct!' : 'Correct', 'ok', `${m.san} is the book move.`);
-    $('reveal').disabled = true; busy = true; save();
-    setTimeout(() => ply >= line.moves.length ? finish() : whiteMove(), 750);
+    $('reveal').disabled = true; busy = true; drawStats();
+    later(() => ply >= line.moves.length ? finish() : whiteMove(), 750);
     return;
   }
-  // wrong move: flag it, snap back, allow retry
-  tries++; S.miss++; lineMiss++;
-  marks = { [from]: 'wrong', [to]: 'wrong' }; drawMarks(); badge(to, false);
-  $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
+  tries++; cur.miss++; errAt().wrong.push({ san: legal.san, from: legal.from, to: legal.to });
+  TB.set({ marks: { [from]: 'wrong', [to]: 'wrong' } }); TB.badge(to, false); TB.shake();
   if (tries === 1) say('Not quite', 'no', `${legal.san} isn't the book move. Try once more.`);
   else {
-    if (!hinted) { hinted = true; S.hints++; lineHints++; }
+    if (!hinted) { hinted = true; cur.hints++; errAt().hint = true; }
     say('Hint: move the highlighted piece', 'hint', 'Keep trying, or tap “Show the move”.');
     $('reveal').disabled = false;
   }
-  save();
-  setTimeout(() => { marks = hinted ? { [want.from]: 'hint' } : {}; clearBadge(); drawMarks(); }, 900);
+  drawStats();
+  later(() => { TB.set({ marks: hinted ? { [want.from]: 'hint' } : {} }); TB.badge(); }, 900);
 }
 
 function reveal() {
   if (busy) return;
-  const want = expected(); busy = true; S.shown++; lineShown++; S.moves++;
-  const m = game.move(want); ply++; lastMove = m; marks = { [m.from]: 'hint', [m.to]: 'hint' };
-  drawPieces(m); drawMoves(); $('reveal').disabled = true; clearBadge();
-  say(`The move was ${m.san}`, 'hint', 'Remember it for next time.'); save();
-  setTimeout(() => ply >= line.moves.length ? finish() : whiteMove(), 1500);
+  const want = expected(); busy = true; cur.shown++; errAt().shown = true;
+  const m = game.move(want); ply++;
+  TB.draw(game.fen(), m); TB.set({ last: m, marks: { [m.from]: 'hint', [m.to]: 'hint' }, arrows: [] }); TB.badge();
+  drawMoves(); $('reveal').disabled = true;
+  say(`The move was ${m.san}`, 'hint', 'Remember it for next time.'); drawStats();
+  later(() => ply >= line.moves.length ? finish() : whiteMove(), 1500);
 }
 
 function finish() {
   busy = true; $('skip').disabled = true;
-  const blackMoves = Math.floor(line.moves.length / 2), clean = lineMiss === 0 && lineShown === 0;
-  S.done++; if (clean) { S.clean++; S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
-  const b = S.by[line.name] || (S.by[line.name] = { n: 0, clean: 0, moves: 0, first: 0 });
-  b.n++; b.clean += clean ? 1 : 0; b.moves += blackMoves; b.first += lineFirst;
-  save();
+  cur.end = Date.now(); cur.clean = cur.miss === 0 && cur.shown === 0;
+  active.attempts.push(cur); saveAll(); drawStats();
+  const c = cur;
   $('dName').textContent = line.name;
-  $('dRes').innerHTML = clean
-    ? `<b class="ok">Perfect.</b> All ${blackMoves} Black moves right first time.`
-    : `<b class="no">${lineFirst} of ${blackMoves}</b> moves right first time` + [lineMiss && ` · ${lineMiss} mistake${lineMiss > 1 ? 's' : ''}`, lineHints && ` · ${lineHints} hint${lineHints > 1 ? 's' : ''}`, lineShown && ` · ${lineShown} shown`].filter(Boolean).join('');
+  $('dRes').innerHTML = c.clean
+    ? `<b class="ok">Perfect.</b> All ${c.n} Black moves right first time.`
+    : `<b class="no">${c.first} of ${c.n}</b> moves right first time` + [c.miss && ` · ${c.miss} mistake${c.miss > 1 ? 's' : ''}`, c.hints && ` · ${c.hints} hint${c.hints > 1 ? 's' : ''}`, c.shown && ` · ${c.shown} shown`].filter(Boolean).join('');
   say('Line complete', 'ok', line.name);
   $('done').classList.add('on'); $('next').focus();
 }
 
-function skip() { if ($('done').classList.contains('on')) return; S.skipped++; S.streak = 0; save(); startLine(); }
+// lines skipped or left part-way are not recorded
+function skip() { if (isDone() || !active) return; startLine(); }
+function prevLine() { if (pos < 1) return; pos--; startLine(LINES.find(l => l.name === played[pos]) || pickLine(), true); }
 
-// ---- metrics display ----
-const pct = (a, b) => b ? Math.floor(100 * a / b) + '%' : '–';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtT = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
-function save() { store.set('ot.session', S); drawStats(); }
+// ---- sessions ----
+function streak() { let s = 0; for (const a of (active ? active.attempts : []).slice().reverse()) { if (!a.clean) break; s++; } return s; }
 function drawStats() {
-  $('sDone').textContent = S.done; $('sClean').textContent = S.clean; $('sAcc').textContent = pct(S.first, S.moves);
-  $('sStreak').textContent = S.streak; $('sFirst').textContent = S.first; $('sMoves').textContent = S.moves;
-  $('sMiss').textContent = S.miss; $('sHints').textContent = S.hints; $('sShown').textContent = S.shown; $('sBest').textContent = S.best;
-  const rows = Object.entries(S.by).sort((a, b) => a[0].localeCompare(b[0]));
-  $('byLine').innerHTML = rows.length ? rows.map(([n, b]) => `<tr><td>${esc(n)}</td><td class="r">${b.n}</td><td class="r">${b.clean}</td><td class="r">${pct(b.first, b.moves)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">Finish a line to see it here.</td></tr>';
-  $('hist').innerHTML = hist.slice().reverse().map(h => `<tr><td>${new Date(h.start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ${new Date(h.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</td><td class="r">${h.done}</td><td class="r">${h.clean}</td><td class="r">${pct(h.first, h.moves)}</td></tr>`).join('');
-  $('histEmpty').style.display = hist.length ? 'none' : '';
+  const on = !!active;
+  $('startBox').hidden = on; $('playBox').hidden = !on; $('sessBox').hidden = !on;
+  if (!on) return;
+  const a = agg(active.attempts);
+  if (cur && !isDone()) { a.moves += Math.floor(ply / 2); a.first += cur.first; a.miss += cur.miss; a.hints += cur.hints; a.shown += cur.shown; }
+  $('sDone').textContent = a.lines; $('sClean').textContent = a.clean; $('sAcc').textContent = pct(a.first, a.moves);
+  $('sStreak').textContent = streak(); $('sFirst').textContent = a.first; $('sMoves').textContent = a.moves;
+  $('sMiss').textContent = a.miss; $('sHints').textContent = a.hints; $('sShown').textContent = a.shown;
 }
-setInterval(() => { $('sTime').textContent = fmtT(Date.now() - S.start); }, 1000);
+setInterval(() => { if (active) $('sTime').textContent = fmtT(Date.now() - active.start); }, 1000);
 
+function startSession() {
+  active = { id: uid(), start: Date.now(), attempts: [] }; played = []; pos = -1; line = null; saveAll(); startLine();
+}
 function endSession() {
-  if (S.done || S.moves) { hist.push({ start: S.start, end: Date.now(), done: S.done, clean: S.clean, moves: S.moves, first: S.first, miss: S.miss, hints: S.hints, shown: S.shown, best: S.best }); hist = hist.slice(-100); store.set('ot.history', hist); }
-  S = newSession(); save(); startLine();
+  clearTimeout(timer); busy = true;
+  const s = { ...active, end: Date.now() }; active = null; cur = null;
+  if (s.attempts.length) sessions.push(s);
+  saveAll(); drawStats();
+  game = new Chess(); TB.draw(game.fen()); TB.set({ last: null, marks: {}, sel: null, dots: [], arrows: [] }); TB.badge(); $('done').classList.remove('on');
+  if (s.attempts.length) openSession(s.id, true); else go('train');
 }
 
-// ---- input: tap-to-move and drag ----
+// ---- session summary / detail ----
+let viewSess = null;
+const kpi = (v, l, a) => `<div class="stat${a ? ' a' : ''}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+function byLine(atts) {
+  const m = {};
+  for (const a of atts) (m[a.line] = m[a.line] || []).push(a);
+  return Object.entries(m).map(([n, xs]) => ({ n, ...agg(xs) })).sort((a, b) => a.n.localeCompare(b.n));
+}
+function openSession(id, justEnded) {
+  const s = sessions.find(x => x.id === id); if (!s) return go('history');
+  viewSess = s; const a = sessAgg(s);
+  $('sessTitle').textContent = justEnded ? 'Session complete' : 'Session';
+  $('sessSub').textContent = `${fmtDate(s.start)} · ${fmtT(s.end - s.start)}`;
+  $('sessKpis').innerHTML = kpi(a.lines, 'Lines practiced') + kpi(a.clean, 'Completed correctly') + kpi(pct(a.first, a.moves), 'Move accuracy', 1) + kpi(a.miss, 'Mistakes') + kpi(a.hints, 'Hints') + kpi(a.shown, 'Moves shown');
+  $('sessLines').innerHTML = byLine(s.attempts).map(r => `<tr><td>${esc(r.n)}</td><td class="r">${r.lines}</td><td class="r">${r.clean}</td><td class="r">${pct(r.first, r.moves)}</td><td class="r">${r.miss}</td><td class="r">${r.hints}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">No per-line detail for this session.</td></tr>';
+  $('sessAttempts').innerHTML = s.attempts.map((x, i) => `<tr class="click" data-i="${i}"><td>${i + 1}</td><td>${esc(x.line)}</td><td>${x.clean ? '<span class="pill ok">Perfect</span>' : `<span class="pill no">${x.first} of ${x.n} first try</span>`}</td><td class="r">${x.miss}</td><td class="r"><span class="chev">›</span></td></tr>`).join('');
+  $('sessLegacy').hidden = !s.legacy;
+  $('sessBack').hidden = !!justEnded;
+  $('sessActs').innerHTML = justEnded ? '<button class="pri" data-act="new">Start a new session</button><button data-act="hist">Sessions history</button>' : '';
+  go('session');
+}
+$('sessAttempts').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) openReplay(viewSess.attempts[+tr.dataset.i]); });
+$('sessActs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.act === 'new') { go('train'); startSession(); } else go('history'); });
+$('sessBack').onclick = () => go('history');
+
+// ---- replay: retrace a finished line step by step ----
+let rep = null;
+function openReplay(att) {
+  const g = new Chess(), fens = [g.fen()], mv = [];
+  for (const s of att.moves) { const m = g.move(s); mv.push(m); fens.push(g.fen()); }
+  const errPlies = Object.keys(att.err || {}).map(Number).sort((a, b) => a - b);
+  rep = { att, fens, mv, errPlies, k: errPlies.length ? errPlies[0] : 0 };
+  $('repName').textContent = att.line;
+  go('replay'); showStep();
+}
+function showStep() {
+  const { att, fens, mv, k } = rep, err = att.err || {}, e = err[k];
+  const last = k ? mv[k - 1] : null, arrows = [];
+  RB.draw(fens[k]);
+  if (last && last.color === 'w') arrows.push({ from: last.from, to: last.to, c: 'w' });
+  if (e) { for (const w of e.wrong) arrows.push({ from: w.from, to: w.to, c: 'bad' }); arrows.push({ from: mv[k].from, to: mv[k].to, c: 'good' }); }
+  RB.set({ last, marks: {}, arrows, sel: null, dots: [] });
+  let msg, sub, cls = '';
+  if (e) {
+    cls = 'no';
+    msg = `You played ${e.wrong.map(w => w.san).join(', then ')}`;
+    sub = `The book move is ${mv[k].san}` + (e.hint ? ' (hint used)' : '') + (e.shown ? ' (move was shown)' : '') + '. Red arrows are your tries; green is the book move.';
+  } else if (k === 0) { msg = 'Starting position'; sub = rep.errPlies.length ? 'Tap “Next mistake” to jump to your first error.' : 'No mistakes in this line.'; }
+  else if (last.color === 'w') { msg = `White played ${last.san}`; sub = k < mv.length ? 'Black to move. Right first time here.' : 'End of line.'; }
+  else { const pe = err[k - 1]; cls = pe ? '' : 'ok'; msg = `Black played ${last.san}`; sub = pe ? `After ${pe.wrong.length} wrong ${pe.wrong.length > 1 ? 'tries' : 'try'}.` : (k >= mv.length ? 'Right first time. End of line.' : 'Right first time.'); }
+  $('repMsg').textContent = msg; $('repMsg').className = 'msg' + (cls ? ' ' + cls : ''); $('repSub').textContent = sub;
+  let out = '';
+  for (let i = 0; i < mv.length; i++) {
+    const er = err[i], isCur = er ? i === k : i + 1 === k;
+    out += `${i % 2 === 0 ? `<span class="n">${i / 2 + 1}.</span>` : ''}<span class="mv${i % 2 ? ' b' : ''}${er ? ' err' : ''}${isCur ? ' cur' : ''}" data-p="${er ? i : i + 1}">${mv[i].san}${er ? `<sup>×${er.wrong.length}</sup>` : ''}</span>`;
+  }
+  $('repMoves').innerHTML = out;
+  $('repFirst').disabled = $('repPrev').disabled = k === 0;
+  $('repNext').disabled = $('repLast').disabled = k >= mv.length;
+  $('repErr').disabled = !rep.errPlies.length;
+}
+const step = k => { if (!rep) return; rep.k = Math.max(0, Math.min(rep.mv.length, k)); showStep(); };
+$('repFirst').onclick = () => step(0);
+$('repPrev').onclick = () => step(rep.k - 1);
+$('repNext').onclick = () => step(rep.k + 1);
+$('repLast').onclick = () => step(rep.mv.length);
+$('repErr').onclick = () => { const n = rep.errPlies.find(p => p > rep.k); step(n !== undefined ? n : rep.errPlies[0]); };
+$('repMoves').addEventListener('click', e => { const s = e.target.closest('[data-p]'); if (s) step(+s.dataset.p); });
+$('repBack').onclick = () => viewSess ? openSession(viewSess.id) : go('history');
+
+// ---- history ----
+function drawHistory() {
+  const rows = sessions.slice().sort((a, b) => b.start - a.start);
+  $('histRows').innerHTML = rows.map(s => { const a = sessAgg(s); return `<tr class="click" data-id="${esc(s.id)}"><td>${fmtDate(s.start)}</td><td class="r">${fmtT(s.end - s.start)}</td><td class="r">${a.lines}</td><td class="r">${a.clean}</td><td class="r">${pct(a.first, a.moves)}</td><td class="r"><span class="chev">›</span></td></tr>`; }).join('');
+  $('histEmpty').hidden = rows.length > 0;
+}
+$('histRows').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openSession(tr.dataset.id); });
+
+// ---- dashboard ----
+function windowAgg(days) {
+  const since = Date.now() - days * DAY, ss = sessions.filter(s => s.start >= since);
+  const a = { sessions: ss.length, time: 0, lines: 0, clean: 0, moves: 0, first: 0, miss: 0 };
+  for (const s of ss) { const x = sessAgg(s); a.time += s.end - s.start; a.lines += x.lines; a.clean += x.clean; a.moves += x.moves; a.first += x.first; a.miss += x.miss; }
+  return a;
+}
+function drawDash() {
+  for (const [id, d] of [['k7', 7], ['k30', 30]]) {
+    const a = windowAgg(d);
+    $(id).innerHTML = kpi(a.sessions, 'Sessions') + kpi(a.lines, 'Lines practiced') + kpi(a.clean, 'Completed correctly') + kpi(pct(a.first, a.moves), 'Move accuracy', 1) + kpi(a.miss, 'Mistakes') + kpi(fmtT(a.time), 'Practice time');
+  }
+  const w7 = windowAgg(7);
+  $('dashTitle').textContent = w7.lines ? `${w7.lines} line${w7.lines > 1 ? 's' : ''} practiced this week at ${pct(w7.first, w7.moves)} accuracy` : 'No practice in the past week yet';
+  $('dashLead').textContent = `${sessions.length} finished session${sessions.length === 1 ? '' : 's'} in total. A session counts here once you end it.`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = [...Array(30)].map((_, i) => { const d = new Date(today); d.setDate(d.getDate() - 29 + i); return { t: d.getTime(), n: 0, c: 0 }; });
+  const bucket = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return days.find(x => x.t === d.getTime()); };
+  for (const s of sessions) {
+    if (s.legacy) { const b = bucket(s.start); if (b) { b.n += s.legacy.lines; b.c += s.legacy.clean; } continue; }
+    for (const a of s.attempts) { const b = bucket(a.end || s.start); if (b) { b.n++; b.c += a.clean ? 1 : 0; } }
+  }
+  const max = Math.max(1, ...days.map(d => d.n));
+  const lab = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  $('chart').innerHTML = `<span class="gmax">${max}</span>` + days.map(d => `<div class="c" tabindex="0"><i style="height:${d.n / max * 100}%"></i><span class="tip">${lab(d.t)}: ${d.n} line${d.n === 1 ? '' : 's'}, ${d.c} correct</span></div>`).join('');
+  $('axis').innerHTML = `<span>${lab(days[0].t)}</span><span>${lab(days[15].t)}</span><span>Today</span>`;
+  const all = sessions.flatMap(s => s.attempts), since = Date.now() - 30 * DAY;
+  const most = Math.max(1, ...LINES.map(l => all.filter(a => a.line === l.name).length));
+  $('dashLines').innerHTML = LINES.map(l => {
+    const xs = all.filter(a => a.line === l.name), r = agg(xs), m = agg(xs.filter(a => (a.end || 0) >= since));
+    return `<tr><td>${esc(l.name)}</td><td class="r">${r.lines}</td><td><div class="cov"><i style="width:${r.lines / most * 100}%"></i></div></td><td class="r">${r.clean}</td><td class="r">${pct(m.first, m.moves)}</td></tr>`;
+  }).join('');
+}
+$('chart').addEventListener('click', e => { const c = e.target.closest('.c'); for (const x of $('chart').querySelectorAll('.c')) x.classList.toggle('on', x === c && !x.classList.contains('on')); });
+
+// ---- views ----
+const VIEWS = ['train', 'history', 'dashboard', 'session', 'replay'];
+function go(v) {
+  for (const x of VIEWS) $('v-' + x).classList.toggle('on', x === v);
+  const tab = v === 'session' || v === 'replay' ? 'history' : v;
+  for (const b of $('nav').children) b.classList.toggle('on', b.dataset.v === tab);
+  if (v === 'history') drawHistory();
+  if (v === 'dashboard') drawDash();
+  $('flip').hidden = !(v === 'train' || v === 'replay');
+  scrollTo(0, 0);
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+
+// ---- input on the training board: tap-to-move, tap the piece again to let go, or drag ----
 let drag = null;
-const sqAt = (cx, cy) => {
-  const r = $('board').getBoundingClientRect(), x = Math.floor((cx - r.left) / r.width * 8), y = Math.floor((cy - r.top) / r.height * 8);
-  return x < 0 || y < 0 || x > 7 || y > 7 ? null : xySq(x, y);
-};
-$('board').addEventListener('pointerdown', e => {
-  if (busy || $('done').classList.contains('on')) return;
-  const s = sqAt(e.clientX, e.clientY); if (!s) return;
-  const p = game.get(s);
+TB.el.addEventListener('pointerdown', e => {
+  if (busy || isDone() || !active) return;
+  const s = TB.at(e.clientX, e.clientY); if (!s) return;
+  const p = game.get(s), sel = TB.st.sel;
   if (sel && s !== sel && !(p && p.color === 'b')) { tryMove(sel, s); return; }
-  if (!p || p.color !== 'b') { sel = null; drawMarks(); return; }
-  sel = s; drawMarks();
-  const el = $('pcs').querySelector(`[data-sq="${s}"]`);
-  if (el) { drag = { el, from: s, x0: e.clientX, y0: e.clientY, moved: false }; $('board').setPointerCapture(e.pointerId); }
+  if (!p || p.color !== 'b') { select(null); return; }
+  const was = sel === s;
+  select(s);
+  const el = TB.el.querySelector(`.pcs [data-sq="${s}"]`);
+  if (el) { drag = { el, from: s, x0: e.clientX, y0: e.clientY, moved: false, was }; TB.el.setPointerCapture(e.pointerId); }
 });
-$('board').addEventListener('pointermove', e => {
+TB.el.addEventListener('pointermove', e => {
   if (!drag) return;
   const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
   if (!drag.moved && Math.hypot(dx, dy) < 6) return;
@@ -395,23 +639,30 @@ const endDrag = e => {
   if (!drag) return;
   const d = drag; drag = null;
   d.el.classList.remove('drag'); d.el.style.transform = '';
-  if (!d.moved) return;
-  const s = e.type === 'pointerup' ? sqAt(e.clientX, e.clientY) : null;
-  if (s && s !== d.from) tryMove(d.from, s); else { sel = null; drawMarks(); }
+  if (!d.moved) { if (d.was) select(null); return; }
+  const s = e.type === 'pointerup' ? TB.at(e.clientX, e.clientY) : null;
+  if (s && s !== d.from) tryMove(d.from, s); else select(null);
 };
-$('board').addEventListener('pointerup', endDrag);
-$('board').addEventListener('pointercancel', endDrag);
+TB.el.addEventListener('pointerup', endDrag);
+TB.el.addEventListener('pointercancel', endDrag);
 
-$('flip').onclick = () => { blackBottom = !blackBottom; store.set('ot.blackBottom', blackBottom); drawFrame(); drawPieces(); const b = $('badges').firstChild; if (b) clearBadge(); };
-$('next').onclick = startLine;
+$('flip').onclick = () => { blackBottom = !blackBottom; store.set('ot.blackBottom', blackBottom); for (const b of boards) b.frame(); TB.badge(); };
+$('next').onclick = () => startLine();
+$('again').onclick = () => startLine(line);
 $('skip').onclick = skip;
+$('prevLine').onclick = prevLine;
 $('reveal').onclick = reveal;
-$('newSess').onclick = endSession;
-addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && $('done').classList.contains('on')) { e.preventDefault(); startLine(); } });
+$('startSess').onclick = startSession;
+$('endSess').onclick = endSession;
+addEventListener('keydown', e => {
+  if ($('v-replay').classList.contains('on') && rep) { if (e.key === 'ArrowRight') step(rep.k + 1); if (e.key === 'ArrowLeft') step(rep.k - 1); }
+  if ((e.key === 'Enter' || e.key === ' ') && isDone() && $('v-train').classList.contains('on')) { e.preventDefault(); startLine(); }
+});
 
-drawFrame(); drawStats(); startLine();
+drawStats();
+if (active) startLine();
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-window.__ot = { LINES, get game() { return game; }, get line() { return line; }, get ply() { return ply; }, tryMove, get S() { return S; }, reveal };
+window.__ot = { LINES, get game() { return game; }, get line() { return line; }, get ply() { return ply; }, get active() { return active; }, get sessions() { return sessions; }, go };
 }
 </script>
 </body>
