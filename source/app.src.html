@@ -200,6 +200,12 @@ tr.click{cursor:pointer}tr.click:hover td{background:light-dark(#faf7f0,#262a31)
   <div class="acts"><button id="acPinGo">Set PIN</button><button id="acPinOff">Remove PIN</button></div>
   <p class="note" id="acPinMsg" role="status"></p>
  </div>
+ <div class="box">
+  <h3>Session history</h3>
+  <p class="empty" id="histCount" style="margin:0"></p>
+  <div class="acts"><button id="resetH">Reset history</button></div>
+  <p class="note" id="resetMsg" role="status"></p>
+ </div>
  <div class="acts"><button class="pri" id="switchP">Switch person</button><button id="delP">Delete this profile</button></div>
  <p class="note" id="delMsg" role="status"></p>
 </div></section>
@@ -726,14 +732,18 @@ $('startSess').onclick = startSession;
 function askEnd() {
   if (!active) return;
   const n = active.attempts.length, partial = cur && !isDone() && ply > 0;
-  $('cfB').textContent = (n ? `You've completed ${n} line${n > 1 ? 's' : ''} this session. You'll see a summary next.` : 'No lines are finished yet, so nothing will be saved.') + (partial ? ' The line in progress won\'t be recorded.' : '');
-  $('confirm').classList.add('on'); $('cfNo').focus();
+  confirmDo('End this session?', (n ? `You've completed ${n} line${n > 1 ? 's' : ''} this session. You'll see a summary next.` : 'No lines are finished yet, so nothing will be saved.') + (partial ? ' The line in progress won\'t be recorded.' : ''), 'End session', 'Keep practicing', endSession);
+}
+let confirmFn = null;
+function confirmDo(title, body, yes, no, fn) {
+  $('cfT').textContent = title; $('cfB').textContent = body; $('cfYes').textContent = yes; $('cfNo').textContent = no;
+  confirmFn = fn; $('confirm').classList.add('on'); $('cfNo').focus();
 }
 const closeConfirm = () => $('confirm').classList.remove('on');
 $('endSess').onclick = askEnd;
 $('endFromCard').onclick = askEnd;
 $('cfNo').onclick = closeConfirm;
-$('cfYes').onclick = () => { closeConfirm(); endSession(); };
+$('cfYes').onclick = () => { closeConfirm(); const f = confirmFn; confirmFn = null; if (f) f(); };
 $('confirm').addEventListener('click', e => { if (e.target === $('confirm')) closeConfirm(); });
 addEventListener('keydown', e => {
   if ($('v-replay').classList.contains('on') && rep) { if (e.key === 'ArrowRight') step(rep.k + 1); if (e.key === 'ArrowLeft') step(rep.k - 1); }
@@ -842,7 +852,10 @@ function drawAccount() {
   $('pinState').textContent = me.pin ? 'On. Your PIN is needed to open your profile.' : 'Off. Anyone using this device can open your profile.';
   $('acPinGo').textContent = me.pin ? 'Change PIN' : 'Set PIN'; $('acPinOff').hidden = !me.pin;
   $('delP').textContent = 'Delete this profile';
-  for (const id of ['acRenameMsg', 'acPinMsg', 'delMsg']) note(id, '');
+  for (const id of ['acRenameMsg', 'acPinMsg', 'delMsg', 'resetMsg']) note(id, '');
+  const n = sessions.length + (active ? 1 : 0);
+  $('histCount').textContent = n ? `${sessions.length} finished session${sessions.length === 1 ? '' : 's'}${active ? ' and one in progress' : ''}.` : 'No sessions yet.';
+  $('resetH').disabled = !n;
 }
 $('acRenameGo').onclick = () => {
   const n = $('acRename').value.trim();
@@ -856,6 +869,12 @@ $('acPinGo').onclick = async () => {
   me.pin = await hashPin(pin); saveProfiles(); drawAccount(); note('acPinMsg', 'PIN saved.', 'ok');
 };
 $('acPinOff').onclick = () => { delete me.pin; saveProfiles(); drawAccount(); note('acPinMsg', 'PIN removed.', 'ok'); };
+$('resetH').onclick = () => confirmDo('Reset session history?',
+  `This permanently erases all of ${me.name}'s sessions, history and stats on this device${active ? ', including the session in progress' : ''}. The profile and its PIN stay.`,
+  'Reset history', 'Cancel', () => {
+    clearTimeout(timer); sessions = []; active = null; saveAll();
+    startApp(); go('account'); note('resetMsg', 'History reset.', 'ok');
+  });
 let delArmed = 0;
 $('delP').onclick = () => {
   if (Date.now() - delArmed > 5000) { delArmed = Date.now(); $('delP').textContent = 'Tap again to delete'; note('delMsg', `This permanently deletes ${me.name}'s profile and all of its sessions on this device.`, 'err'); return; }
