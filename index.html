@@ -3988,7 +3988,7 @@ class Board {
 
 const TB = new Board($('trainBoard'), 'tb');
 TB.el.insertAdjacentHTML('beforeend', `<div class="over" id="done"><div class="card"><p class="k">Line complete</p><h2 id="dName"></h2><p class="res" id="dRes"></p>
-  <div class="btns"><button id="again">Repeat this line</button><button class="pri" id="next">Next opening</button></div></div></div>`);
+  <div class="btns"><button id="endFromCard">End session</button><button id="again">Repeat this line</button><button class="pri" id="next">Next opening</button></div></div></div>`);
 const RB = new Board($('replayBoard'), 'rb');
 
 // ---- training state ----
@@ -4278,6 +4278,7 @@ $('prevLine').onclick = prevLine;
 $('reveal').onclick = reveal;
 $('startSess').onclick = startSession;
 $('endSess').onclick = endSession;
+$('endFromCard').onclick = endSession;
 addEventListener('keydown', e => {
   if ($('v-replay').classList.contains('on') && rep) { if (e.key === 'ArrowRight') step(rep.k + 1); if (e.key === 'ArrowLeft') step(rep.k - 1); }
   if ((e.key === 'Enter' || e.key === ' ') && isDone() && $('v-train').classList.contains('on')) { e.preventDefault(); startLine(); }
