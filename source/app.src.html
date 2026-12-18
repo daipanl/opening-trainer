@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Openings">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--PWA-->
+<title>Opening trainer</title>
+<meta name="claude:search" content="A chess opening trainer for playing the Black side. White's moves play out on a full chess board with the last move highlighted and arrowed, and you answer with the book reply; wrong moves get a retry, then a hint. Each finished line reveals its name, such as Italian Game or Scotch Gambit, and session stats track completions and accuracy.">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f1ea,#15171b);--panel:light-dark(#ffffff,#1f2228);--ink:light-dark(#1b1d21,#eceae4);--mute:light-dark(#6b6f78,#9ea3ad);
+ --line:light-dark(#e2ddd2,#2d3139);--lt:#eedcb4;--dk:#b07d52;--acc:#e0402a;--ok:#1f9d55;--bad:#d7263d;--hint:#f2b705;--arrow:rgba(230,120,20,.85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
+header .sub{color:var(--mute);font-size:14px}
+header .sp{flex:1}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+main{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:22px;align-items:start;padding:4px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));max-width:1400px;margin:0 auto}
+@media (orientation:portrait),(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+
+/* board with rank labels on the left and file labels along the bottom */
+.bwrap{--sz:min(calc(100dvh - 120px),calc(62vw - 40px));display:grid;grid-template-columns:22px var(--sz);grid-template-rows:var(--sz) 24px;justify-content:center}
+@media (orientation:portrait),(max-width:820px){.bwrap{--sz:max(280px,min(calc(100vw - 60px),calc(100dvh - 330px)))}}
+.ranks{display:grid;grid-template-rows:repeat(8,1fr);align-items:center;justify-items:center;color:var(--mute);font-size:14px;font-weight:600}
+.files{grid-column:2;display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;align-items:center;color:var(--mute);font-size:14px;font-weight:600}
+.board{position:relative;width:var(--sz);height:var(--sz);border-radius:6px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);touch-action:none}
+.sqs{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
+.sq{position:relative}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq.last::after{content:"";position:absolute;inset:0;background:rgba(255,200,40,.45)}
+.sq.sel::after{content:"";position:absolute;inset:0;background:rgba(40,120,255,.35)}
+.sq.good::after{content:"";position:absolute;inset:0;background:rgba(31,157,85,.45)}
+.sq.wrong::after{content:"";position:absolute;inset:0;background:rgba(215,38,61,.5)}
+.sq.dot::before{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(0,0,0,.22);z-index:1}
+.sq.cap::before{content:"";position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(0,0,0,.22);z-index:1}
+.sq.hint::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px rgba(242,183,5,.9),inset 0 0 22px rgba(242,183,5,.75);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.pcs{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;width:12.5%;height:12.5%;background-size:100% 100%;will-change:transform;z-index:2}
+.pc.anim{transition:transform .32s cubic-bezier(.3,.7,.3,1)}
+.pc.drag{z-index:10;transition:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.pc.ghost{opacity:.35}
+svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.badge{position:absolute;width:5%;height:5%;min-width:22px;min-height:22px;border-radius:50%;display:grid;place-items:center;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:translate(-55%,45%)}
+.badge svg{width:62%;height:62%}
+.badge.ok{background:var(--ok)}.badge.no{background:var(--bad)}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.board.shake{animation:shake .35s}
+
+/* finished-line card over the board */
+.done{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,12,16,.55);z-index:20;padding:6%}
+.done.on{display:grid}
+.card{background:var(--panel);color:var(--ink);border-radius:18px;padding:26px 26px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.card .k{font-size:14px;color:var(--mute);margin:0 0 6px}
+.card h2{font-size:30px;line-height:1.1;margin:0 0 12px}
+.card .res{font-size:17px;margin:0 0 18px}
+.card .res b.ok{color:var(--ok)}.card .res b.no{color:var(--bad)}
+
+/* side panel */
+aside{display:grid;gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.msg{font-size:19px;font-weight:600;min-height:28px}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}.msg.hint{color:light-dark(#9a6b00,var(--hint))}
+.msub{color:var(--mute);font-size:15px;margin-top:2px;min-height:22px}
+.moves{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px;margin-top:12px;max-height:112px;overflow:auto}
+.moves span{white-space:nowrap}.moves .n{color:var(--mute)}.moves .b{font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat .v{font-size:30px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13px;color:var(--mute)}
+.stat.a .v{color:var(--acc)}
+.small{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;margin-top:12px}
+.small b{color:var(--ink);font-variant-numeric:tabular-nums}
+h3{font-size:15px;margin:0 0 8px;font-weight:700}
+details summary{cursor:pointer;font-weight:700;font-size:15px;min-height:28px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td,th{text-align:left;padding:6px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-weight:600;border-top:0}
+td.r,th.r{text-align:right}
+.empty{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){.pc.anim{transition:none}.sq.hint::after{animation:none}.board.shake{animation:none}}
+</style>
+<style>
+/*PIECES*/
+</style>
+</head>
+<body>
+<header>
+ <h1>Opening trainer</h1>
+ <span class="sub">You play Black</span>
+ <span class="sp"></span>
+ <button id="flip" title="Flip board">Flip board</button>
+</header>
+<main>
+ <div class="bwrap">
+  <div class="ranks" id="ranks"></div>
+  <div class="board" id="board">
+   <div class="sqs" id="sqs"></div>
+   <div class="pcs" id="pcs"></div>
+   <svg class="arrows" id="arrows" viewBox="0 0 8 8">
+    <defs><marker id="ah" markerWidth="4" markerHeight="4" refX="2.05" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L4,2 L0,4 z" fill="rgba(230,120,20,.9)"/></marker></defs>
+    <g id="arrowg"></g>
+   </svg>
+   <div id="badges"></div>
+   <div class="done" id="done">
+    <div class="card">
+     <p class="k">Line complete</p>
+     <h2 id="dName">Opening</h2>
+     <p class="res" id="dRes"></p>
+     <button class="pri" id="next">Next opening</button>
+    </div>
+   </div>
+  </div>
+  <div class="files" id="files"></div>
+ </div>
+
+ <aside>
+  <div class="box">
+   <div class="msg" id="msg">Get ready…</div>
+   <div class="msub" id="msub">White moves first. Find Black's book reply.</div>
+   <div class="moves" id="moves"></div>
+   <div class="acts">
+    <button id="reveal" disabled>Show the move</button>
+    <button id="skip">Skip line</button>
+   </div>
+  </div>
+
+  <div class="box">
+   <h3>This session</h3>
+   <div class="stats">
+    <div class="stat"><div class="v" id="sDone">0</div><div class="l">Completed</div></div>
+    <div class="stat"><div class="v" id="sClean">0</div><div class="l">Completed correctly</div></div>
+    <div class="stat a"><div class="v" id="sAcc">–</div><div class="l">Move accuracy</div></div>
+    <div class="stat"><div class="v" id="sStreak">0</div><div class="l">Streak</div></div>
+   </div>
+   <div class="small">
+    <span>Moves right first try <b id="sFirst">0</b> / <b id="sMoves">0</b></span>
+    <span>Mistakes <b id="sMiss">0</b></span>
+    <span>Hints <b id="sHints">0</b></span>
+    <span>Shown <b id="sShown">0</b></span>
+    <span>Best streak <b id="sBest">0</b></span>
+    <span>Time <b id="sTime">0:00</b></span>
+   </div>
+   <details style="margin-top:12px">
+    <summary>By opening</summary>
+    <table><thead><tr><th>Line</th><th class="r">Played</th><th class="r">Correct</th><th class="r">Accuracy</th></tr></thead><tbody id="byLine"></tbody></table>
+   </details>
+   <div class="acts"><button id="newSess">End session &amp; start new</button></div>
+  </div>
+
+  <div class="box">
+   <details>
+    <summary>Past sessions</summary>
+    <table><thead><tr><th>Date</th><th class="r">Completed</th><th class="r">Correct</th><th class="r">Accuracy</th></tr></thead><tbody id="hist"></tbody></table>
+    <p class="empty" id="histEmpty">Finished sessions appear here. They are kept on this device only.</p>
+   </details>
+  </div>
+ </aside>
+</main>
+
+<script>
+/*CHESSJS*/
+</script>
+<script>
+{
+// ---- Opening library (from "Openings - 2 Knights Central Fork.csv"). Black's moves are the ones to find. ----
+const LINES = /*LINES*/;
+
+const {Chess} = ChessLib;
+const $ = id => document.getElementById(id);
+const FILES = 'abcdefgh';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ---- session metrics ----
+const newSession = () => ({ start: Date.now(), done: 0, clean: 0, moves: 0, first: 0, miss: 0, hints: 0, shown: 0, streak: 0, best: 0, skipped: 0, by: {} });
+let S = store.get('ot.session', null) || newSession();
+let hist = store.get('ot.history', []);
+let blackBottom = store.get('ot.blackBottom', true);
+let bag = [];
+
+// ---- per-line state ----
+let game, line, ply, tries, hinted, lineMiss, lineHints, lineShown, lineFirst, busy, sel = null, lastMove = null, marks = {};
+
+const pickLine = () => {
+  if (!bag.length) { bag = LINES.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } if (line && LINES[bag[bag.length - 1]] === line && bag.length > 1) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]]; }
+  return LINES[bag.pop()];
+};
+
+// ---- geometry ----
+const sqXY = sq => { const f = FILES.indexOf(sq[0]), r = +sq[1] - 1; return blackBottom ? { x: 7 - f, y: r } : { x: f, y: 7 - r }; };
+const xySq = (x, y) => blackBottom ? FILES[7 - x] + (y + 1) : FILES[x] + (8 - y);
+
+function drawFrame() {
+  const ranks = [...Array(8)].map((_, i) => blackBottom ? i + 1 : 8 - i);
+  const files = blackBottom ? [...FILES].reverse() : [...FILES];
+  $('ranks').innerHTML = ranks.map(r => `<span>${r}</span>`).join('');
+  $('files').innerHTML = files.map(f => `<span>${f}</span>`).join('');
+  let h = '';
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const s = xySq(x, y); const light = (FILES.indexOf(s[0]) + +s[1]) % 2 === 1; h += `<div class="sq ${light ? 'l' : 'd'}" data-sq="${s}"></div>`; }
+  $('sqs').innerHTML = h;
+}
+
+function drawPieces(anim) {
+  const out = [];
+  for (const row of game.board()) for (const p of row) if (p) {
+    const { x, y } = sqXY(p.square);
+    out.push(`<div class="pc ${p.color}${p.type}" data-sq="${p.square}" style="left:${x * 12.5}%;top:${y * 12.5}%"></div>`);
+  }
+  $('pcs').innerHTML = out.join('');
+  if (anim) {
+    const el = $('pcs').querySelector(`[data-sq="${anim.to}"]`);
+    if (el) {
+      const a = sqXY(anim.from), b = sqXY(anim.to);
+      el.style.transform = `translate(${(a.x - b.x) * 100}%,${(a.y - b.y) * 100}%)`;
+      el.getBoundingClientRect();
+      el.classList.add('anim'); el.style.transform = '';
+    }
+  }
+  drawMarks();
+}
+
+function drawMarks() {
+  for (const el of $('sqs').children) {
+    const s = el.dataset.sq, c = el.classList;
+    c.toggle('last', !!lastMove && (lastMove.from === s || lastMove.to === s) && !marks[s]);
+    c.toggle('sel', sel === s);
+    c.toggle('good', marks[s] === 'good'); c.toggle('wrong', marks[s] === 'wrong'); c.toggle('hint', marks[s] === 'hint');
+    c.remove('dot', 'cap');
+  }
+  if (sel) for (const m of game.moves({ square: sel, verbose: true })) {
+    const el = $('sqs').querySelector(`[data-sq="${m.to}"]`); el.classList.add(m.captured ? 'cap' : 'dot');
+  }
+  // arrow for White's last move
+  let a = '';
+  if (lastMove && lastMove.color === 'w') {
+    const p = sqXY(lastMove.from), q = sqXY(lastMove.to);
+    const x1 = p.x + .5, y1 = p.y + .5, x2 = q.x + .5, y2 = q.y + .5, len = Math.hypot(x2 - x1, y2 - y1), k = (len - .5) / len;
+    a = `<line x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * k}" y2="${y1 + (y2 - y1) * k}" stroke="var(--arrow)" stroke-width=".16" stroke-linecap="round" marker-end="url(#ah)"/>`;
+  }
+  $('arrowg').innerHTML = a;
+}
+
+const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_NO = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
+function badge(sq, ok) {
+  const { x, y } = sqXY(sq);
+  $('badges').innerHTML = `<div class="badge ${ok ? 'ok' : 'no'}" style="left:${(x + 1) * 12.5}%;top:${y * 12.5}%">${ok ? ICON_OK : ICON_NO}</div>`;
+}
+const clearBadge = () => { $('badges').innerHTML = ''; };
+
+function say(text, cls, sub) { const m = $('msg'); m.textContent = text; m.className = 'msg' + (cls ? ' ' + cls : ''); $('msub').textContent = sub || ''; }
+
+function drawMoves() {
+  const h = game.history(); let out = '';
+  for (let i = 0; i < h.length; i += 2) out += `<span><span class="n">${i / 2 + 1}.</span> ${h[i]}${h[i + 1] ? ` <span class="b">${h[i + 1]}</span>` : ''}</span>`;
+  $('moves').innerHTML = out || '<span class="n">No moves yet</span>';
+  $('moves').scrollTop = 1e6;
+}
+
+// ---- flow ----
+function startLine() {
+  line = pickLine(); game = new Chess(); ply = 0; lastMove = null; marks = {}; sel = null;
+  lineMiss = 0; lineHints = 0; lineShown = 0; lineFirst = 0; busy = true;
+  $('done').classList.remove('on'); clearBadge();
+  drawPieces(); drawMoves(); $('reveal').disabled = true; $('skip').disabled = false;
+  say('White to move…', '', 'Watch White\'s move, then play Black\'s reply.');
+  setTimeout(whiteMove, 550);
+}
+
+function whiteMove() {
+  if (ply >= line.moves.length) return finish();
+  const m = game.move(line.moves[ply++]);
+  lastMove = m; marks = {}; clearBadge(); drawPieces(m); drawMoves();
+  if (ply >= line.moves.length) return setTimeout(finish, 700);
+  tries = 0; hinted = false; busy = false;
+  say('Your move', '', `White played ${m.san}. Find Black's reply.`);
+}
+
+function expected() { const c = new Chess(game.fen()); return c.move(line.moves[ply]); }
+
+function tryMove(from, to) {
+  if (busy) return;
+  const legal = game.moves({ square: from, verbose: true }).find(m => m.to === to);
+  sel = null;
+  if (!legal) { drawMarks(); return; }
+  const want = expected();
+  if (legal.from === want.from && legal.to === want.to) {
+    const m = game.move({ from, to, promotion: want.promotion || 'q' }); ply++;
+    S.moves++; if (tries === 0) S.first++, lineFirst++;
+    lastMove = m; marks = { [m.from]: 'good', [m.to]: 'good' }; drawPieces(m); drawMoves(); badge(m.to, true);
+    say(tries === 0 ? 'Correct!' : 'Correct', 'ok', `${m.san} is the book move.`);
+    $('reveal').disabled = true; busy = true; save();
+    setTimeout(() => ply >= line.moves.length ? finish() : whiteMove(), 750);
+    return;
+  }
+  // wrong move: flag it, snap back, allow retry
+  tries++; S.miss++; lineMiss++;
+  marks = { [from]: 'wrong', [to]: 'wrong' }; drawMarks(); badge(to, false);
+  $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
+  if (tries === 1) say('Not quite', 'no', `${legal.san} isn't the book move. Try once more.`);
+  else {
+    if (!hinted) { hinted = true; S.hints++; lineHints++; }
+    say('Hint: move the highlighted piece', 'hint', 'Keep trying, or tap “Show the move”.');
+    $('reveal').disabled = false;
+  }
+  save();
+  setTimeout(() => { marks = hinted ? { [want.from]: 'hint' } : {}; clearBadge(); drawMarks(); }, 900);
+}
+
+function reveal() {
+  if (busy) return;
+  const want = expected(); busy = true; S.shown++; lineShown++; S.moves++;
+  const m = game.move(want); ply++; lastMove = m; marks = { [m.from]: 'hint', [m.to]: 'hint' };
+  drawPieces(m); drawMoves(); $('reveal').disabled = true; clearBadge();
+  say(`The move was ${m.san}`, 'hint', 'Remember it for next time.'); save();
+  setTimeout(() => ply >= line.moves.length ? finish() : whiteMove(), 1500);
+}
+
+function finish() {
+  busy = true; $('skip').disabled = true;
+  const blackMoves = Math.floor(line.moves.length / 2), clean = lineMiss === 0 && lineShown === 0;
+  S.done++; if (clean) { S.clean++; S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
+  const b = S.by[line.name] || (S.by[line.name] = { n: 0, clean: 0, moves: 0, first: 0 });
+  b.n++; b.clean += clean ? 1 : 0; b.moves += blackMoves; b.first += lineFirst;
+  save();
+  $('dName').textContent = line.name;
+  $('dRes').innerHTML = clean
+    ? `<b class="ok">Perfect.</b> All ${blackMoves} Black moves right first time.`
+    : `<b class="no">${lineFirst} of ${blackMoves}</b> moves right first time` + [lineMiss && ` · ${lineMiss} mistake${lineMiss > 1 ? 's' : ''}`, lineHints && ` · ${lineHints} hint${lineHints > 1 ? 's' : ''}`, lineShown && ` · ${lineShown} shown`].filter(Boolean).join('');
+  say('Line complete', 'ok', line.name);
+  $('done').classList.add('on'); $('next').focus();
+}
+
+function skip() { if ($('done').classList.contains('on')) return; S.skipped++; S.streak = 0; save(); startLine(); }
+
+// ---- metrics display ----
+const pct = (a, b) => b ? Math.floor(100 * a / b) + '%' : '–';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtT = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+function save() { store.set('ot.session', S); drawStats(); }
+function drawStats() {
+  $('sDone').textContent = S.done; $('sClean').textContent = S.clean; $('sAcc').textContent = pct(S.first, S.moves);
+  $('sStreak').textContent = S.streak; $('sFirst').textContent = S.first; $('sMoves').textContent = S.moves;
+  $('sMiss').textContent = S.miss; $('sHints').textContent = S.hints; $('sShown').textContent = S.shown; $('sBest').textContent = S.best;
+  const rows = Object.entries(S.by).sort((a, b) => a[0].localeCompare(b[0]));
+  $('byLine').innerHTML = rows.length ? rows.map(([n, b]) => `<tr><td>${esc(n)}</td><td class="r">${b.n}</td><td class="r">${b.clean}</td><td class="r">${pct(b.first, b.moves)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">Finish a line to see it here.</td></tr>';
+  $('hist').innerHTML = hist.slice().reverse().map(h => `<tr><td>${new Date(h.start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ${new Date(h.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</td><td class="r">${h.done}</td><td class="r">${h.clean}</td><td class="r">${pct(h.first, h.moves)}</td></tr>`).join('');
+  $('histEmpty').style.display = hist.length ? 'none' : '';
+}
+setInterval(() => { $('sTime').textContent = fmtT(Date.now() - S.start); }, 1000);
+
+function endSession() {
+  if (S.done || S.moves) { hist.push({ start: S.start, end: Date.now(), done: S.done, clean: S.clean, moves: S.moves, first: S.first, miss: S.miss, hints: S.hints, shown: S.shown, best: S.best }); hist = hist.slice(-100); store.set('ot.history', hist); }
+  S = newSession(); save(); startLine();
+}
+
+// ---- input: tap-to-move and drag ----
+let drag = null;
+const sqAt = (cx, cy) => {
+  const r = $('board').getBoundingClientRect(), x = Math.floor((cx - r.left) / r.width * 8), y = Math.floor((cy - r.top) / r.height * 8);
+  return x < 0 || y < 0 || x > 7 || y > 7 ? null : xySq(x, y);
+};
+$('board').addEventListener('pointerdown', e => {
+  if (busy || $('done').classList.contains('on')) return;
+  const s = sqAt(e.clientX, e.clientY); if (!s) return;
+  const p = game.get(s);
+  if (sel && s !== sel && !(p && p.color === 'b')) { tryMove(sel, s); return; }
+  if (!p || p.color !== 'b') { sel = null; drawMarks(); return; }
+  sel = s; drawMarks();
+  const el = $('pcs').querySelector(`[data-sq="${s}"]`);
+  if (el) { drag = { el, from: s, x0: e.clientX, y0: e.clientY, moved: false }; $('board').setPointerCapture(e.pointerId); }
+});
+$('board').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+  drag.moved = true; drag.el.classList.remove('anim'); drag.el.classList.add('drag');
+  drag.el.style.transform = `translate(${dx}px,${dy}px) scale(1.12)`;
+});
+const endDrag = e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  d.el.classList.remove('drag'); d.el.style.transform = '';
+  if (!d.moved) return;
+  const s = e.type === 'pointerup' ? sqAt(e.clientX, e.clientY) : null;
+  if (s && s !== d.from) tryMove(d.from, s); else { sel = null; drawMarks(); }
+};
+$('board').addEventListener('pointerup', endDrag);
+$('board').addEventListener('pointercancel', endDrag);
+
+$('flip').onclick = () => { blackBottom = !blackBottom; store.set('ot.blackBottom', blackBottom); drawFrame(); drawPieces(); const b = $('badges').firstChild; if (b) clearBadge(); };
+$('next').onclick = startLine;
+$('skip').onclick = skip;
+$('reveal').onclick = reveal;
+$('newSess').onclick = endSession;
+addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && $('done').classList.contains('on')) { e.preventDefault(); startLine(); } });
+
+drawFrame(); drawStats(); startLine();
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+window.__ot = { LINES, get game() { return game; }, get line() { return line; }, get ply() { return ply; }, tryMove, get S() { return S; }, reveal };
+}
+</script>
+</body>
+</html>

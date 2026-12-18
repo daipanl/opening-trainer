@@ -1,0 +1,39 @@
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,2 Knights Central Fork,,,,,,,,,,,,,,,,,,Scotch 4 Knights,,,,,,,
+,1st,,,2nd,,,3rd,,,4th,,,5th,,,4 Knights,,,1st,,,2nd,,,Scotch Gambit,
+Move,White,Black,,White,Black,,White,Black,,White,Black,,White,Black,,White,Black,,White,Black,,White,Black,,White,Black
+1,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5
+2,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6
+3,Nc3,Nf6,,Nc3,Nf6,,Nc3,Nf6,,Nc3,Nf6,,Nc3,Nf6,,Nc3,Nf6,,Nc3,Nf6,,Nc3,Nf6,,d4,exd4
+4,Bc4,Nxe4,,Bc4,Nxe4,,Bc4,Nxe4,,Bc4,Nxe4,,Bc4,Nxe4,,Bb5,Bb4,,d4,exd4,,d4,exd4,,Bc4,Nf6
+5,Nxe4,d5,,Nxe4,d5,,Nxe4,d5,,Bxf7 +,Kxf7,,0-0,Nxc3,,0-0,0-0,,Nxd4,Bb4,,Nxd4,Bb4,,e5,d5
+6,Bd3,dxe4,,Bb5,dxe4,,Bxd5,Qxd5,,Nxe4,Be7,,dxc3,f6 !,,d3,d6,,Nxc6,bxc6,,Nxc6,bxc6,,Bb5,Ne4
+7,Bxe4,Bd6,,Nxe5,Qg5,,d3,Bg4,,d3,Rf8,,Re1,d6 !,,Bg5,Bxc3 !,,Bd3,d5 !,,Bd3,d5 !,,Nxd4,Bd7
+8,,,,Nxc6,Qxb5,,,,,0-0,Kg8,,Nd4,d5,,bxc3,Qe7,,exd5,cxd5,,e5,Ng4,,Bxc6,bxc6
+9,,,,Nd4,Qg5 !,,,,,,,,Bb5,Bd7,,Re1,Nd8,,0-0,0-0,,0-0,0-0,,,
+10,,,,g3,Qd5 !,,,,,,,,,,,d4,Ne6,,Bg5,c6 !,,Bf4,f6 !,,,
+11,,,,Ne2,Bg4,,,,,,,,,,,Bc1,c5 !,,Qf3,Be7,,exf6,Qxf6,,,
+12,,,,,,,,,,,,,,,,dxe5 ?,dxe5,,Re1,Re8,,Bg3,Bd6 !,,,
+13,,,,,,,,,,,,,,,,Nxe5 ??,Nc7 !,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,Italian Game,,,,,,,,,Italian Gambit Sideline,,,,,,,,,Italian Gambit,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,Italian Game,,,Moller Attack 1,,,Moller Attack 2,,,1st,,,2nd,,,3rd,,,1st,,,2nd,,,3rd,
+Move,White,Black,,White,Black,,White,Black,,White,Black,,White,Black,,White,Black,,White,Black,,White,Black,,White,Black
+1,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5,,e4,e5
+2,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6,,Nf3,Nc6
+3,Bc4,Bc5,,Bc4,Bc5,,Bc4,Bc5,,Bc4,Bc5,,Bc4,Bc5,,Bc4,Bc5,,Bc4,Bc5,,Bc4,Bc5,,Bc4,Bc5
+4,c3,Nf6,,c3,Nf6,,c3,Nf6,,0-0,Nf6,,0-0,Nf6,,0-0,Nf6,,c3,Nf6,,c3,Nf6,,c3,Nf6
+5,d4,exd4,,d4,exd4,,d4,exd4,,d4,Bxd4,,d4,Bxd4,,d4,Bxd4,,d4,exd4,,d4,exd4,,d4,exd4
+6,cxd4,Bb4+ !,,cxd4,Bb4+ !,,cxd4,Bb4+ !,,Nxd4,Nxd4,,Nxd4,Nxd4,,Nxd4,Nxd4,,e5,d5 !,,e5,d5 !,,e5,d5 !
+7,Bd2,Bxd2,,Nc3,Nxe4,,Nc3,Nxe4,,Bg5,h6,,Bg5,h6,,Bg5,h6,,Bb5,Ne4,,Bb5,Ne4,,Bb5,Ne4
+8,Nbd2,d5 !,,0-0,Bxc3 !,,0-0,Bxc3 !,,Bh4,d6,,f4,hxg5,,Bh4,d6,,cxd4,Bb6,,cxd4,Bb6,,cxd4,Bb6
+9,exd5,Nxd5,,d5,Bf6 !,,bxc3 ?,d5 !,,f4,Bg4,,fxe5,Nc6,,f4,Bg4,,Nc3,0-0,,Nc3,0-0,,Nc3,0-0
+10,0-0,0-0,,Re1,Ne7,,,,,Bxf6,Bxd1,,exf6,gxf6,,Qd2,g5 !,,Bxc6,bxc6,,Be3,Ne7,,0-0,Bg4
+11,,,,Rxe4,d6 !,,,,,Bxd8,Rxd8,,Nc3,d6 =+,,fxg5,Nxe4,,Be3,Nxc3,,Bd3,f5,,Be3,f5 !
+12,,,,Bg5,Bxg5,,,,,Rxd1,Nxc2,,,,,Qe1,Nxg5,,bxc3,Ba6,,exf6,Nxf6,,exf6,Rxf6
+13,,,,Nxg5,0-0,,,,,Na3,Nxa1,,,,,Bxf7,Kd7 -/+,,Qa4,Qc8 !,,Ne5,Nf5,,Be2,Qd6
+14,,,,Nxh7 ?,Kxh7,,,,,F5 =+,,,,,,,,,Qxc6,Qf5 !,,,,,,
+15,,,,Qh5+,Kg8,,,,,,,,,,,,,,,,,,,,,
+16,,,,Rh4,f5 !,,,,,,,,,,,,,,,,,,,,,
+17,,,,Re1,Ng6!,,,,,,,,,,,,,,,,,,,,,
